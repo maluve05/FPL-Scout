@@ -1,0 +1,815 @@
+{
+  "meta": {
+    "generated_at": "2026-11-28T23:47:43.048478+00:00",
+    "current_gameweek": 12,
+    "next_gameweek": 13,
+    "next_deadline": "2026-12-01T18:30:00Z",
+    "team_source": "snapshot",
+    "notes": []
+  },
+  "team": {
+    "rows": [
+      {
+        "web_name": "Bentley",
+        "team_short": "COV",
+        "position": "GK",
+        "cost": 3.9,
+        "cost_snapshot": 4.0,
+        "total_points": 0,
+        "form": 0.0,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "IPS",
+          "home": true,
+          "difficulty": 2,
+          "kickoff": "2026-12-01T20:00:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Verbruggen",
+        "team_short": "BHA",
+        "position": "GK",
+        "cost": 4.8,
+        "cost_snapshot": 4.7,
+        "total_points": 59,
+        "form": 4.8,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "BOU",
+          "home": false,
+          "difficulty": 4,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Calafiori",
+        "team_short": "ARS",
+        "position": "DEF",
+        "cost": 5.9,
+        "cost_snapshot": 5.9,
+        "total_points": 58,
+        "form": 3.2,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "BRE",
+          "home": false,
+          "difficulty": 4,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Muharemovi\u0107",
+        "team_short": "LEE",
+        "position": "DEF",
+        "cost": 5.2,
+        "cost_snapshot": 5.1,
+        "total_points": 66,
+        "form": 5.8,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "MCI",
+          "home": false,
+          "difficulty": 5,
+          "kickoff": "2026-12-02T19:30:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Thomas",
+        "team_short": "COV",
+        "position": "DEF",
+        "cost": 4.0,
+        "cost_snapshot": 4.0,
+        "total_points": 36,
+        "form": 1.0,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "IPS",
+          "home": true,
+          "difficulty": 2,
+          "kickoff": "2026-12-01T20:00:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Van Hecke",
+        "team_short": "TOT",
+        "position": "DEF",
+        "cost": 5.2,
+        "cost_snapshot": 5.2,
+        "total_points": 63,
+        "form": 6.2,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "FUL",
+          "home": true,
+          "difficulty": 2,
+          "kickoff": "2026-12-03T20:00:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Vuskovic",
+        "team_short": "BHA",
+        "position": "DEF",
+        "cost": 5.4,
+        "cost_snapshot": 5.1,
+        "total_points": 70,
+        "form": 4.5,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "BOU",
+          "home": false,
+          "difficulty": 4,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Barnes",
+        "team_short": "NEW",
+        "position": "MID",
+        "cost": 6.0,
+        "cost_snapshot": 6.0,
+        "total_points": 51,
+        "form": 2.8,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "MUN",
+          "home": true,
+          "difficulty": 3,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Gro\u00df",
+        "team_short": "BHA",
+        "position": "MID",
+        "cost": 6.4,
+        "cost_snapshot": 6.0,
+        "total_points": 74,
+        "form": 4.0,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "BOU",
+          "home": false,
+          "difficulty": 4,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Rogers",
+        "team_short": "CHE",
+        "position": "MID",
+        "cost": 8.3,
+        "cost_snapshot": 8.0,
+        "total_points": 59,
+        "form": 4.5,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "CRY",
+          "home": true,
+          "difficulty": 2,
+          "kickoff": "2026-12-02T19:30:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Tavernier",
+        "team_short": "BOU",
+        "position": "MID",
+        "cost": 6.8,
+        "cost_snapshot": 6.5,
+        "total_points": 66,
+        "form": 3.5,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "BHA",
+          "home": true,
+          "difficulty": 4,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Wirtz",
+        "team_short": "LIV",
+        "position": "MID",
+        "cost": 7.6,
+        "cost_snapshot": 7.5,
+        "total_points": 60,
+        "form": 7.2,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "SUN",
+          "home": true,
+          "difficulty": 2,
+          "kickoff": "2026-12-02T19:30:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Evanilson",
+        "team_short": "BOU",
+        "position": "FWD",
+        "cost": 6.6,
+        "cost_snapshot": 6.4,
+        "total_points": 67,
+        "form": 6.0,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "BHA",
+          "home": true,
+          "difficulty": 4,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "Haaland",
+        "team_short": "MCI",
+        "position": "FWD",
+        "cost": 15.7,
+        "cost_snapshot": 15.6,
+        "total_points": 72,
+        "form": 1.5,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "LEE",
+          "home": true,
+          "difficulty": 3,
+          "kickoff": "2026-12-02T19:30:00Z",
+          "event": 13
+        }
+      },
+      {
+        "web_name": "N.Jackson",
+        "team_short": "AVL",
+        "position": "FWD",
+        "cost": 7.3,
+        "cost_snapshot": 7.0,
+        "total_points": 58,
+        "form": 6.0,
+        "status": "available",
+        "next_fixture": {
+          "opponent": "EVE",
+          "home": true,
+          "difficulty": 3,
+          "kickoff": "2026-12-02T20:15:00Z",
+          "event": 13
+        }
+      }
+    ],
+    "squad_value": 99.1,
+    "bank": 3.3,
+    "total_value": 102.4,
+    "free_transfers": 0,
+    "chips": {
+      "wildcard": "used GW6",
+      "free_hit": "used GW4",
+      "bench_boost": "available",
+      "triple_captain": "available"
+    }
+  },
+  "scout": [
+    {
+      "name": "Barry",
+      "team": "EVE",
+      "position": "FWD",
+      "price": 5.7,
+      "points": 57,
+      "form": 6.8,
+      "value": 0.91,
+      "ease": 3.0,
+      "xgi90": 0.77,
+      "ict_per_game": 9.1,
+      "score": 36.3,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Barry \u2014 form 6.8, \u00a35.7m (0.91 pts/\u00a3m), fixtures ease 3.0, 0.77 xGI/90"
+    },
+    {
+      "name": "Emegha",
+      "team": "CHE",
+      "position": "FWD",
+      "price": 4.9,
+      "points": 21,
+      "form": 5.2,
+      "value": 1.43,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.71,
+      "ict_per_game": 4.5,
+      "score": 35.7,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Emegha \u2014 form 5.2, \u00a34.9m (1.43 pts/\u00a3m), fixtures ease 2.3, 0.71 xGI/90"
+    },
+    {
+      "name": "Van Hecke",
+      "team": "TOT",
+      "position": "DEF",
+      "price": 5.2,
+      "points": 63,
+      "form": 6.2,
+      "value": 1.1,
+      "ease": 3.3333333333333335,
+      "xgi90": 0.23,
+      "ict_per_game": 6.4,
+      "score": 32.8,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Van Hecke \u2014 form 6.2, \u00a35.2m (1.10 pts/\u00a3m), fixtures ease 3.3, 0.23 xGI/90"
+    },
+    {
+      "name": "Wirtz",
+      "team": "LIV",
+      "position": "MID",
+      "price": 7.6,
+      "points": 60,
+      "form": 7.2,
+      "value": 0.72,
+      "ease": 3.0,
+      "xgi90": 0.46,
+      "ict_per_game": 9.7,
+      "score": 32.8,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Wirtz \u2014 form 7.2, \u00a37.6m (0.72 pts/\u00a3m), fixtures ease 3.0, 0.46 xGI/90"
+    },
+    {
+      "name": "Ajer",
+      "team": "BRE",
+      "position": "DEF",
+      "price": 4.5,
+      "points": 62,
+      "form": 7.5,
+      "value": 1.16,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.12,
+      "ict_per_game": 3.3,
+      "score": 32.7,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Ajer \u2014 form 7.5, \u00a34.5m (1.16 pts/\u00a3m), fixtures ease 2.3, 0.12 xGI/90"
+    },
+    {
+      "name": "Evanilson",
+      "team": "BOU",
+      "position": "FWD",
+      "price": 6.6,
+      "points": 67,
+      "form": 6.0,
+      "value": 0.92,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.64,
+      "ict_per_game": 8.1,
+      "score": 32.3,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Evanilson \u2014 form 6.0, \u00a36.6m (0.92 pts/\u00a3m), fixtures ease 2.3, 0.64 xGI/90"
+    },
+    {
+      "name": "N.Jackson",
+      "team": "AVL",
+      "position": "FWD",
+      "price": 7.3,
+      "points": 58,
+      "form": 6.0,
+      "value": 0.73,
+      "ease": 3.6666666666666665,
+      "xgi90": 0.51,
+      "ict_per_game": 7.3,
+      "score": 31.8,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "N.Jackson \u2014 form 6.0, \u00a37.3m (0.73 pts/\u00a3m), fixtures ease 3.7, 0.51 xGI/90"
+    },
+    {
+      "name": "Rudoni",
+      "team": "COV",
+      "position": "MID",
+      "price": 5.0,
+      "points": 51,
+      "form": 5.8,
+      "value": 0.84,
+      "ease": 3.3333333333333335,
+      "xgi90": 0.44,
+      "ict_per_game": 7.9,
+      "score": 31.4,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Rudoni \u2014 form 5.8, \u00a35.0m (0.84 pts/\u00a3m), fixtures ease 3.3, 0.44 xGI/90"
+    },
+    {
+      "name": "Manzambi",
+      "team": "AVL",
+      "position": "MID",
+      "price": 6.2,
+      "points": 50,
+      "form": 4.8,
+      "value": 0.9,
+      "ease": 3.6666666666666665,
+      "xgi90": 0.49,
+      "ict_per_game": 7.6,
+      "score": 31.0,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Manzambi \u2014 form 4.8, \u00a36.2m (0.90 pts/\u00a3m), fixtures ease 3.7, 0.49 xGI/90"
+    },
+    {
+      "name": "Alysson",
+      "team": "AVL",
+      "position": "MID",
+      "price": 4.9,
+      "points": 38,
+      "form": 7.0,
+      "value": 0.71,
+      "ease": 3.6666666666666665,
+      "xgi90": 0.21,
+      "ict_per_game": 5.2,
+      "score": 30.9,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Alysson \u2014 form 7.0, \u00a34.9m (0.71 pts/\u00a3m), fixtures ease 3.7, 0.21 xGI/90"
+    },
+    {
+      "name": "McBurnie",
+      "team": "HUL",
+      "position": "FWD",
+      "price": 5.5,
+      "points": 51,
+      "form": 6.8,
+      "value": 0.84,
+      "ease": 2.6666666666666665,
+      "xgi90": 0.34,
+      "ict_per_game": 5.7,
+      "score": 30.8,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "McBurnie \u2014 form 6.8, \u00a35.5m (0.84 pts/\u00a3m), fixtures ease 2.7, 0.34 xGI/90"
+    },
+    {
+      "name": "De Cuyper",
+      "team": "BHA",
+      "position": "DEF",
+      "price": 5.6,
+      "points": 76,
+      "form": 4.0,
+      "value": 1.23,
+      "ease": 3.0,
+      "xgi90": 0.43,
+      "ict_per_game": 7.2,
+      "score": 30.8,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "De Cuyper \u2014 form 4.0, \u00a35.6m (1.23 pts/\u00a3m), fixtures ease 3.0, 0.43 xGI/90"
+    },
+    {
+      "name": "Gro\u00df",
+      "team": "BHA",
+      "position": "MID",
+      "price": 6.4,
+      "points": 74,
+      "form": 4.0,
+      "value": 1.05,
+      "ease": 3.0,
+      "xgi90": 0.53,
+      "ict_per_game": 9.2,
+      "score": 30.1,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Gro\u00df \u2014 form 4.0, \u00a36.4m (1.05 pts/\u00a3m), fixtures ease 3.0, 0.53 xGI/90"
+    },
+    {
+      "name": "E.Le F\u00e9e",
+      "team": "SUN",
+      "position": "MID",
+      "price": 5.7,
+      "points": 49,
+      "form": 5.5,
+      "value": 0.79,
+      "ease": 2.6666666666666665,
+      "xgi90": 0.55,
+      "ict_per_game": 6.1,
+      "score": 29.6,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "E.Le F\u00e9e \u2014 form 5.5, \u00a35.7m (0.79 pts/\u00a3m), fixtures ease 2.7, 0.55 xGI/90"
+    },
+    {
+      "name": "Gibbs-White",
+      "team": "NFO",
+      "position": "MID",
+      "price": 7.8,
+      "points": 54,
+      "form": 5.5,
+      "value": 0.63,
+      "ease": 3.0,
+      "xgi90": 0.59,
+      "ict_per_game": 6.7,
+      "score": 29.0,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Gibbs-White \u2014 form 5.5, \u00a37.8m (0.63 pts/\u00a3m), fixtures ease 3.0, 0.59 xGI/90"
+    },
+    {
+      "name": "Lewis-Potter",
+      "team": "BRE",
+      "position": "MID",
+      "price": 5.5,
+      "points": 58,
+      "form": 5.8,
+      "value": 0.87,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.33,
+      "ict_per_game": 6.0,
+      "score": 28.5,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Lewis-Potter \u2014 form 5.8, \u00a35.5m (0.87 pts/\u00a3m), fixtures ease 2.3, 0.33 xGI/90"
+    },
+    {
+      "name": "Vuskovic",
+      "team": "BHA",
+      "position": "DEF",
+      "price": 5.4,
+      "points": 70,
+      "form": 4.5,
+      "value": 1.19,
+      "ease": 3.0,
+      "xgi90": 0.14,
+      "ict_per_game": 4.0,
+      "score": 28.5,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Vuskovic \u2014 form 4.5, \u00a35.4m (1.19 pts/\u00a3m), fixtures ease 3.0, 0.14 xGI/90"
+    },
+    {
+      "name": "Justin",
+      "team": "LEE",
+      "position": "DEF",
+      "price": 4.6,
+      "points": 61,
+      "form": 5.2,
+      "value": 1.11,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.18,
+      "ict_per_game": 3.8,
+      "score": 28.1,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Justin \u2014 form 5.2, \u00a34.6m (1.11 pts/\u00a3m), fixtures ease 2.3, 0.18 xGI/90"
+    },
+    {
+      "name": "Longstaff",
+      "team": "LEE",
+      "position": "MID",
+      "price": 4.8,
+      "points": 27,
+      "form": 5.8,
+      "value": 0.71,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.51,
+      "ict_per_game": 4.6,
+      "score": 28.1,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Longstaff \u2014 form 5.8, \u00a34.8m (0.71 pts/\u00a3m), fixtures ease 2.3, 0.51 xGI/90"
+    },
+    {
+      "name": "Muharemovi\u0107",
+      "team": "LEE",
+      "position": "DEF",
+      "price": 5.2,
+      "points": 66,
+      "form": 5.8,
+      "value": 1.06,
+      "ease": 2.3333333333333335,
+      "xgi90": 0.08,
+      "ict_per_game": 3.9,
+      "score": 28.1,
+      "status": "a",
+      "congested": false,
+      "blank": false,
+      "reason": "Muharemovi\u0107 \u2014 form 5.8, \u00a35.2m (1.06 pts/\u00a3m), fixtures ease 2.3, 0.08 xGI/90"
+    }
+  ],
+  "captain": {
+    "squad": [
+      {
+        "name": "Wirtz",
+        "score": 11.9,
+        "reason": "Wirtz \u2014 form 7.2 vs SUN (home), difficulty 2, 0.46 xGI/90"
+      },
+      {
+        "name": "Van Hecke",
+        "score": 10.1,
+        "reason": "Van Hecke \u2014 form 6.2 vs FUL (home), difficulty 2, 0.23 xGI/90"
+      },
+      {
+        "name": "Rogers",
+        "score": 8.2,
+        "reason": "Rogers \u2014 form 4.5 vs CRY (home), difficulty 2, 0.43 xGI/90"
+      }
+    ],
+    "pool": [
+      {
+        "name": "Wirtz",
+        "score": 11.9,
+        "reason": "Wirtz \u2014 form 7.2 vs SUN (home), difficulty 2, 0.46 xGI/90"
+      },
+      {
+        "name": "Van Hecke",
+        "score": 10.1,
+        "reason": "Van Hecke \u2014 form 6.2 vs FUL (home), difficulty 2, 0.23 xGI/90"
+      },
+      {
+        "name": "Rudoni",
+        "score": 10.0,
+        "reason": "Rudoni \u2014 form 5.8 vs IPS (home), difficulty 2, 0.44 xGI/90"
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "sell_name": "Bentley",
+      "sell_team": "COV",
+      "sell_price": 3.9,
+      "sell_reason": "Bentley \u2014 form 0.0, fixtures ease 3.3, 0 pts total",
+      "options": [
+        {
+          "name": "Tzolakis",
+          "team": "HUL",
+          "price": 4.7,
+          "reason": "Tzolakis \u2014 form 4.2, \u00a34.7m (1.15 pts/\u00a3m), fixtures ease 2.7"
+        },
+        {
+          "name": "Trafford",
+          "team": "LEE",
+          "price": 5.1,
+          "reason": "Trafford \u2014 form 5.2, \u00a35.1m (1.02 pts/\u00a3m), fixtures ease 2.3"
+        },
+        {
+          "name": "Roefs",
+          "team": "SUN",
+          "price": 4.8,
+          "reason": "Roefs \u2014 form 5.2, \u00a34.8m (0.83 pts/\u00a3m), fixtures ease 2.7"
+        }
+      ]
+    },
+    {
+      "sell_name": "Haaland",
+      "sell_team": "MCI",
+      "sell_price": 15.7,
+      "sell_reason": "Haaland \u2014 form 1.5, fixtures ease 2.3, 72 pts total",
+      "options": [
+        {
+          "name": "Barry",
+          "team": "EVE",
+          "price": 5.7,
+          "reason": "Barry \u2014 form 6.8, \u00a35.7m (0.91 pts/\u00a3m), fixtures ease 3.0, 0.77 xGI/90"
+        },
+        {
+          "name": "Emegha",
+          "team": "CHE",
+          "price": 4.9,
+          "reason": "Emegha \u2014 form 5.2, \u00a34.9m (1.43 pts/\u00a3m), fixtures ease 2.3, 0.71 xGI/90"
+        },
+        {
+          "name": "McBurnie",
+          "team": "HUL",
+          "price": 5.5,
+          "reason": "McBurnie \u2014 form 6.8, \u00a35.5m (0.84 pts/\u00a3m), fixtures ease 2.7, 0.34 xGI/90"
+        }
+      ]
+    },
+    {
+      "sell_name": "Thomas",
+      "sell_team": "COV",
+      "sell_price": 4.0,
+      "sell_reason": "Thomas \u2014 form 1.0, fixtures ease 3.3, 36 pts total",
+      "options": [
+        {
+          "name": "Ajer",
+          "team": "BRE",
+          "price": 4.5,
+          "reason": "Ajer \u2014 form 7.5, \u00a34.5m (1.16 pts/\u00a3m), fixtures ease 2.3, 0.12 xGI/90"
+        },
+        {
+          "name": "Justin",
+          "team": "LEE",
+          "price": 4.6,
+          "reason": "Justin \u2014 form 5.2, \u00a34.6m (1.11 pts/\u00a3m), fixtures ease 2.3, 0.18 xGI/90"
+        },
+        {
+          "name": "Konsa",
+          "team": "ARS",
+          "price": 4.9,
+          "reason": "Konsa \u2014 form 4.8, \u00a34.9m (1.18 pts/\u00a3m), fixtures ease 2.7, 0.08 xGI/90"
+        }
+      ]
+    }
+  ],
+  "fixtures": {
+    "best": [
+      {
+        "team": "EVE",
+        "avg_difficulty": 2.6,
+        "fixtures": "AVL (A) d3, FUL (H) d2, BHA (A) d4, NFO (A) d2, SUN (H) d2",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "AVL",
+        "avg_difficulty": 2.8,
+        "fixtures": "EVE (H) d3, CRY (H) d2, COV (A) d2, CHE (A) d4, LEE (H) d3",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "BHA",
+        "avg_difficulty": 2.8,
+        "fixtures": "BOU (A) d4, NFO (A) d2, EVE (H) d3, IPS (H) d2, FUL (A) d3",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "LIV",
+        "avg_difficulty": 2.8,
+        "fixtures": "SUN (H) d2, CHE (A) d4, LEE (H) d3, TOT (H) d3, HUL (A) d2",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "ARS",
+        "avg_difficulty": 3.0,
+        "fixtures": "BRE (A) d4, TOT (A) d3, BOU (H) d3, MUN (H) d3, CRY (A) d2",
+        "blanks": [],
+        "doubles": []
+      }
+    ],
+    "worst": [
+      {
+        "team": "HUL",
+        "avg_difficulty": 3.8,
+        "fixtures": "NFO (H) d3, BOU (A) d4, TOT (H) d3, MCI (A) d5, LIV (H) d4",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "CRY",
+        "avg_difficulty": 3.4,
+        "fixtures": "CHE (A) d4, AVL (A) d3, MUN (H) d3, SUN (A) d3, ARS (H) d4",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "BOU",
+        "avg_difficulty": 3.2,
+        "fixtures": "BHA (H) d4, HUL (H) d2, ARS (A) d5, COV (H) d2, TOT (A) d3",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "BRE",
+        "avg_difficulty": 3.2,
+        "fixtures": "ARS (H) d4, MCI (H) d4, FUL (A) d3, NEW (H) d3, IPS (A) d2",
+        "blanks": [],
+        "doubles": []
+      },
+      {
+        "team": "CHE",
+        "avg_difficulty": 3.2,
+        "fixtures": "CRY (H) d2, LIV (H) d4, MCI (A) d5, AVL (H) d3, COV (A) d2",
+        "blanks": [],
+        "doubles": []
+      }
+    ],
+    "blanks": [],
+    "doubles": []
+  }
+}

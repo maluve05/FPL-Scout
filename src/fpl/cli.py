@@ -17,6 +17,7 @@ from pathlib import Path
 from . import api as api_mod
 from .captain import captain_picks, pool_captain_picks
 from .config import load_config, resolve_squad
+from .export import export as export_dashboard
 from .fixtures import best_runs, format_run, team_runs, worst_runs
 from .scout import scout as scout_players
 from .store import Store
@@ -345,6 +346,25 @@ def cmd_fixtures(args):
     return 0
 
 
+def cmd_export(args):
+    """Build the dashboard data file (docs/data.json)."""
+    store = _store()
+    config = load_config(CONFIG_PATH)
+    data = export_dashboard(store, config, api_mod, ROOT / "docs" / "data.json")
+    print("Wrote docs/data.json")
+    print(
+        "Gameweek %s next, deadline %s; %d scout picks, %d team players."
+        % (
+            data["meta"]["next_gameweek"],
+            data["meta"]["next_deadline"],
+            len(data["scout"]),
+            len(data["team"]["rows"]),
+        )
+    )
+    store.close()
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="fpl", description="FPL Scout — form, fixtures, value, transfers, captain."
@@ -373,6 +393,9 @@ def build_parser():
     p_fixtures = sub.add_parser("fixtures", help="Fixture difficulty for the next gameweeks.")
     p_fixtures.add_argument("--weeks", type=int, default=5, help="Fixture window in gameweeks.")
     p_fixtures.set_defaults(func=cmd_fixtures)
+
+    p_export = sub.add_parser("export", help="Write the dashboard data file (docs/data.json).")
+    p_export.set_defaults(func=cmd_export)
 
     return parser
 
