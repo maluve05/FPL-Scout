@@ -15,10 +15,13 @@ import sys
 from pathlib import Path
 
 from . import api as api_mod
+from .captain import captain_picks, pool_captain_picks
 from .config import load_config, resolve_squad
+from .fixtures import best_runs, format_run, team_runs, worst_runs
 from .scout import scout as scout_players
 from .store import Store
 from .team import build_team_view
+from .transfers import transfer_plan, validate_squad
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "data" / "fpl.db"
@@ -201,6 +204,147 @@ def cmd_scout(args):
     return 0
 
 
+def cmd_transfers(args):
+    """Transfer suggestions: who to consider selling, and rule-checked
+    replacements."""
+    store = _store()
+    config = load_config(CONFIG_PATH)
+    squad, source, notes = resolve_squad(store, config, api_mod)
+    nxt = store.next_event()
+    from_event = nxt["id"] if nxt else 1
+    bank = config.get("bank", 0.0)
+    free = config.get("free_transfers", 0)
+    problems = validate_squad(squad)
+    if nxt:
+        print("Transfers — ahead of %s (deadline %s)" % (nxt["name"], nxt["deadline_time"]))
+    print("Free transfers: %d  |  Bank: £%.1fm" % (free, bank))
+    if free == 0:
+        print("Any transfer costs 4 points (no free transfer left).")
+    for note in notes:
+        print("Note: %s" % note)
+    for problem in problems:
+        print("Squad problem: %s" % problem)
+    print()
+    plan = transfer_plan(store, squad, bank, from_event, weeks=3)
+    for item in plan:
+        sell = item["sell"]
+        player = sell["player"]
+        team = store.team_by_id(player["team"])
+        print(
+            "SELL? %s (%s, £%.1fm) — %s"
+            % (
+                player["web_name"],
+                team["short_name"] if team else "-",
+                player["now_cost"] / 10.0,
+                sell["sell_reason"],
+            )
+        )
+        if not item["options"]:
+            print("  No affordable, rule-legal replacement found.")
+        for option in item["options"]:
+            candidate = option["player"]
+            team = store.team_by_id(candidate["team"])
+            print(
+                "  -> %s (%s, £%.1fm) — %s"
+                % (
+                    candidate["web_name"],
+                    team["short_name"] if team else "-",
+                    candidate["now_cost"] / 10.0,
+                    option["reason"],
+                )
+            )
+        print()
+    print(
+        "Prices are live prices from the API; FPL selling prices can "
+        "differ slightly when a player has risen since purchase."
+    )
+    store.close()
+    return 0
+
+
+def cmd_captain(args):
+    """Captain picks for the next gameweek, from the squad and the pool."""
+    store = _store()
+    config = load_config(CONFIG_PATH)
+    squad, source, notes = resolve_squad(store, config, api_mod)
+    nxt = store.next_event()
+    from_event = nxt["id"] if nxt else 1
+    if nxt:
+        print("Captain — %s (deadline %s)" % (nxt["name"], nxt["deadline_time"]))
+    print()
+    print("From your squad:")
+    for pick in captain_picks(store, squad, from_event):
+        print("  %.1f  %s" % (pick["captain_score"], pick["captain_reason"]))
+    print()
+    print("From the wider pool:")
+    for pick in pool_captain_picks(store, from_event):
+        print("  %.1f  %s" % (pick["captain_score"], pick["captain_reason"]))
+    store.close()
+    return 0
+
+
+def cmd_fixtures(args):
+    """Fixture difficulty for the next few gameweeks, best and worst runs."""
+    store = _store()
+    nxt = store.next_event()
+    from_event = nxt["id"] if nxt else 1
+    runs = team_runs(store, from_event, weeks=args.weeks)
+    if nxt:
+        print(
+            "Fixtures — %s to Gameweek %d"
+            % (nxt["name"], from_event + args.weeks - 1)
+        )
+    print()
+    print("Easiest runs:")
+    for run in best_runs(runs):
+        print(
+            "  %-4s avg %.2f  %s"
+            % (
+                run["team"]["short_name"],
+                run["avg_difficulty"],
+                format_run(run),
+            )
+        )
+    print()
+    print("Hardest runs:")
+    for run in worst_runs(runs):
+        print(
+            "  %-4s avg %.2f  %s"
+            % (
+                run["team"]["short_name"],
+                run["avg_difficulty"],
+                format_run(run),
+            )
+        )
+    print()
+    blanks = [r for r in runs if r["blanks"]]
+    doubles = [r for r in runs if r["doubles"]]
+    if blanks:
+        print(
+            "Blanks: %s"
+            % ", ".join(
+                "%s (GW%d)" % (r["team"]["short_name"], gw)
+                for r in blanks for gw in r["blanks"]
+            )
+        )
+    else:
+        print("Blanks: none in this window.")
+    if doubles:
+        print(
+            "Doubles: %s"
+            % ", ".join(
+                "%s (GW%d)" % (r["team"]["short_name"], gw)
+                for r in doubles for gw in r["doubles"]
+            )
+        )
+    else:
+        print("Doubles: none in this window.")
+    print()
+    print("Fixture data covers Premier League games only.")
+    store.close()
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="fpl", description="FPL Scout — form, fixtures, value, transfers, captain."
@@ -219,6 +363,16 @@ def build_parser():
     p_scout.add_argument("--limit", type=int, default=20)
     p_scout.add_argument("--weeks", type=int, default=3, help="Fixture window in gameweeks.")
     p_scout.set_defaults(func=cmd_scout)
+
+    p_transfers = sub.add_parser("transfers", help="Transfer suggestions for your squad.")
+    p_transfers.set_defaults(func=cmd_transfers)
+
+    p_captain = sub.add_parser("captain", help="Captain picks for the next gameweek.")
+    p_captain.set_defaults(func=cmd_captain)
+
+    p_fixtures = sub.add_parser("fixtures", help="Fixture difficulty for the next gameweeks.")
+    p_fixtures.add_argument("--weeks", type=int, default=5, help="Fixture window in gameweeks.")
+    p_fixtures.set_defaults(func=cmd_fixtures)
 
     return parser
 
