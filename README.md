@@ -72,7 +72,7 @@ score = 2 × form + 10 × value + 2 × fixture ease + 8 × expected goal involve
 - **expected goal involvements per 90** — expected goals + expected assists, per 90 minutes
 - **ICT per game** — the FPL ICT index divided by games played (capped at 20)
 
-Players need at least 90 minutes played to rank. Injured players are excluded; doubtful players are flagged and stay in the list. Rotation risk is flagged when a club has two league fixtures within four days — the FPL API does not publish European or cup fixtures, so midweek cup games are not visible to the scout and are noted as such.
+Players need at least 90 minutes played to rank. Injured players are excluded; doubtful players are flagged and stay in the list. Rotation risk is flagged when a club has three league games inside a week — the FPL API does not publish European or cup fixtures, so midweek cup games are not visible to the scout and are noted as such.
 
 ### transfers
 

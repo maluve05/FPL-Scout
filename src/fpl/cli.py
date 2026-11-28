@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import api as api_mod
 from .config import load_config, resolve_squad
+from .scout import scout as scout_players
 from .store import Store
 from .team import build_team_view
 
@@ -135,6 +136,71 @@ def cmd_team(args):
     return 0
 
 
+def cmd_scout(args):
+    """Rank the best players to watch by form, value, fixtures and output."""
+    store = _store()
+    nxt = store.next_event()
+    from_event = nxt["id"] if nxt else 1
+    results = scout_players(
+        store,
+        from_event,
+        position=args.position,
+        max_price=args.max_price,
+        limit=args.limit,
+        weeks=args.weeks,
+    )
+    if nxt:
+        print(
+            "Scout — best players for %s onwards (next %d gameweeks)"
+            % (nxt["name"], args.weeks)
+        )
+    print(
+        "Score = 2x form + 10x value + 2x fixture ease + 8x xGI/90 "
+        "+ 0.15x ICT/game. Injured players excluded; doubtful flagged."
+    )
+    print()
+    headers = ["#", "Player", "Team", "Pos", "Price", "Form", "Val", "Ease", "xGI/90", "ICT/g", "Flags"]
+    rows = []
+    for i, metrics in enumerate(results, start=1):
+        player = metrics["player"]
+        team = store.team_by_id(player["team"])
+        flags = []
+        if metrics["status"] != "a":
+            flags.append(metrics["status"])
+        if metrics["congested"]:
+            flags.append("congested")
+        if metrics["fixtures_found"] < metrics["fixtures_wanted"]:
+            flags.append("blank")
+        rows.append(
+            [
+                i,
+                player["web_name"],
+                team["short_name"] if team else "-",
+                {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}.get(
+                    player["element_type"], "-"
+                ),
+                "£%.1fm" % metrics["cost"],
+                "%.1f" % metrics["form"],
+                "%.2f" % metrics["value"],
+                ("%.1f" % metrics["ease"]) if metrics["ease"] is not None else "-",
+                "%.2f" % metrics["xgi90"],
+                "%.1f" % metrics["ict_per_game"],
+                ",".join(flags) if flags else "-",
+            ]
+        )
+    _print_table(headers, rows)
+    print()
+    for metrics in results[:5]:
+        print("  " + metrics["reason"])
+    print()
+    print(
+        "Note: rotation flags cover league fixture congestion only — "
+        "European and cup fixtures are not published by the FPL API."
+    )
+    store.close()
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="fpl", description="FPL Scout — form, fixtures, value, transfers, captain."
@@ -146,6 +212,13 @@ def build_parser():
 
     p_team = sub.add_parser("team", help="Show your squad with live prices and fixtures.")
     p_team.set_defaults(func=cmd_team)
+
+    p_scout = sub.add_parser("scout", help="Rank the best players to watch.")
+    p_scout.add_argument("--position", choices=["GK", "DEF", "MID", "FWD"], default=None)
+    p_scout.add_argument("--max-price", type=float, default=None, help="Max price in £m.")
+    p_scout.add_argument("--limit", type=int, default=20)
+    p_scout.add_argument("--weeks", type=int, default=3, help="Fixture window in gameweeks.")
+    p_scout.set_defaults(func=cmd_scout)
 
     return parser
 
