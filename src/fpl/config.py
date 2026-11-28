@@ -1,0 +1,147 @@
+"""Team configuration: the snapshot squad and the optional FPL entry ID.
+
+The squad ships as a snapshot in config/team.yaml. When an entry ID is
+set there, the live squad is pulled from the official FPL API instead;
+when it is not set (or the API call fails), the snapshot is used. No
+team data is ever invented: a snapshot player that cannot be matched
+to a live player is reported as unmatched, not guessed.
+"""
+
+import yaml
+
+POSITION_IDS = {"GK": 1, "DEF": 2, "MID": 3, "FWD": 4}
+POSITION_NAMES = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
+
+
+def load_config(path):
+    """Load config/team.yaml. Returns a dict with defaults filled in."""
+    with open(path, "r", encoding="utf-8") as handle:
+        config = yaml.safe_load(handle) or {}
+    config.setdefault("entry_id", None)
+    config.setdefault("bank", 0.0)
+    config.setdefault("free_transfers", 0)
+    config.setdefault("chips", {})
+    config.setdefault("squad", [])
+    return config
+
+
+def normalize_name(name):
+    """Lowercase a name with spaces and full stops removed, so that
+    'N. Jackson' and the API's 'N.Jackson' match."""
+    if not name:
+        return ""
+    return name.lower().replace(" ", "").replace(".", "")
+
+
+def match_snapshot_player(store, web_name, team_short):
+    """Find the live player for a snapshot entry by name and club.
+
+    Name alone is not enough (two players can share a surname), so the
+    club must match too. Returns the player dict, or None.
+    """
+    team = store.team_by_short(team_short)
+    if team is None:
+        return None
+    wanted = normalize_name(web_name)
+    for player in store.players_by_name(web_name):
+        if player["team"] == team["id"]:
+            return player
+    # Fall back to a normalized-name scan (handles spelling variants
+    # such as 'N. Jackson' vs 'N.Jackson').
+    for player in store.players():
+        if (
+            normalize_name(player["web_name"]) == wanted
+            and player["team"] == team["id"]
+        ):
+            return player
+    return None
+
+
+def _squad_from_snapshot(store, config):
+    squad = []
+    unmatched = []
+    for entry in config.get("squad", []):
+        player = match_snapshot_player(
+            store, entry.get("web_name"), entry.get("team")
+        )
+        squad.append(
+            {
+                "web_name": entry.get("web_name"),
+                "team_short": entry.get("team"),
+                "position": entry.get("position"),
+                "cost_snapshot": entry.get("cost"),
+                "player": player,
+                "source": "snapshot",
+                "is_captain": False,
+                "is_vice_captain": False,
+            }
+        )
+        if player is None:
+            unmatched.append(entry.get("web_name"))
+    return squad, unmatched
+
+
+def _squad_from_entry(store, api, entry_id, gameweek):
+    """Live squad from the API: picks for the given gameweek, mapped to
+    cached players. Raises on API failure so the caller can fall back
+    to the snapshot."""
+    picks_data = api.entry_picks(entry_id, gameweek)
+    picks = picks_data.get("picks", [])
+    squad = []
+    unmatched = []
+    for pick in picks:
+        player = store.player_by_id(pick.get("element"))
+        if player is None:
+            unmatched.append(pick.get("element"))
+            continue
+        team = store.team_by_id(player["team"])
+        squad.append(
+            {
+                "web_name": player["web_name"],
+                "team_short": team["short_name"] if team else None,
+                "position": POSITION_NAMES.get(player["element_type"]),
+                "cost_snapshot": player["now_cost"] / 10.0,
+                "player": player,
+                "source": "entry",
+                "is_captain": pick.get("is_captain", False),
+                "is_vice_captain": pick.get("is_vice_captain", False),
+            }
+        )
+    return squad, unmatched
+
+
+def resolve_squad(store, config, api=None):
+    """Return (squad, source, notes).
+
+    source is 'entry' when the live squad was pulled from the API, or
+    'snapshot' otherwise. notes lists anything the user should know
+    (fallback used, players unmatched). Each squad entry carries the
+    live player dict (or None when unmatched) plus its snapshot data.
+    """
+    entry_id = config.get("entry_id")
+    notes = []
+    if entry_id and api is not None:
+        current = store.current_event()
+        gameweek = current["id"] if current else 1
+        try:
+            squad, unmatched = _squad_from_entry(
+                store, api, entry_id, gameweek
+            )
+            if unmatched:
+                notes.append(
+                    "Entry picks contained %d player id(s) not in the "
+                    "cache; refresh and try again." % len(unmatched)
+                )
+            return squad, "entry", notes
+        except Exception as exc:  # noqa: BLE001 - fall back, never crash
+            notes.append(
+                "Live squad fetch failed (%s); using the snapshot "
+                "squad instead." % exc
+            )
+    squad, unmatched = _squad_from_snapshot(store, config)
+    if unmatched:
+        notes.append(
+            "Could not match to live data (left as snapshot only): "
+            + ", ".join(str(name) for name in unmatched)
+        )
+    return squad, "snapshot", notes
