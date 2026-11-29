@@ -183,6 +183,76 @@
   }
   .num { font-variant-numeric: tabular-nums; }
 
+  /* ---------- Team list ---------- */
+  .pos-group { margin-bottom: 20px; }
+  .pos-group h3 {
+    font-family: "Archivo", sans-serif;
+    font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pos-group h3::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); }
+  .player-row {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+  }
+  .player-main { flex: 1; min-width: 0; }
+  .player-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .player-name { font-weight: 700; font-size: 15px; }
+  .player-news { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .player-stats { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .pstat { text-align: right; }
+  .pstat .k { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .pstat .v { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .form-hot { color: var(--green); }
+  .form-warm { color: var(--amber); }
+  .form-cold { color: var(--red); }
+  .fx {
+    display: inline-block; font-size: 12px; font-weight: 700; white-space: nowrap;
+    padding: 4px 9px; border-radius: 8px; color: #fff;
+  }
+  .fx.d1 { background: #15803d; }
+  .fx.d2 { background: #4d7c0f; }
+  .fx.d3 { background: #a16207; }
+  .fx.d4 { background: #c2410c; }
+  .fx.d5 { background: #b91c1c; }
+
+  /* ---------- Captain ---------- */
+  .captain-hero {
+    background: linear-gradient(135deg, rgba(0, 255, 133, .14), rgba(55, 0, 60, .55) 55%, var(--card));
+    border: 1px solid rgba(0, 255, 133, .45);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 0 1px rgba(0, 255, 133, .08), var(--shadow);
+  }
+  .captain-star {
+    font-family: "Archivo", sans-serif;
+    font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    color: #0a0a0a;
+    background: var(--green);
+    display: inline-block; padding: 4px 10px; border-radius: 20px;
+  }
+  .captain-name { font-family: "Archivo", sans-serif; font-size: 28px; font-weight: 800; margin-top: 12px; }
+  .captain-score { font-family: "Archivo", sans-serif; font-size: 15px; font-weight: 700; color: var(--green); margin-top: 2px; }
+  .captain-hero .reason { font-size: 14px; margin-top: 8px; }
+  .captain-alt {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+  }
+  .captain-alt .rank { font-family: "Archivo", sans-serif; font-weight: 800; color: var(--muted); }
+  .captain-alt .name { font-weight: 700; font-size: 15px; }
+  .captain-alt .score { font-weight: 800; color: var(--green); }
+  .captain-alt .reason { flex-basis: 100%; margin-top: 0; }
+
   /* Legacy table styling (kept for sections not yet restyled) */
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
@@ -195,6 +265,8 @@
     .stats { grid-template-columns: repeat(2, 1fr); }
     .hero-inner { padding: 28px 16px 22px; }
     main { padding: 20px 16px 8px; }
+    .player-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    .player-stats { flex-wrap: wrap; gap: 8px 14px; justify-content: space-between; }
     th:nth-child(n+6), td:nth-child(n+6) { display: none; }
   }
 </style>
@@ -294,25 +366,66 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
     "<div class='stat'><div class='k'>Chips available</div><div class='chip-row'>" + chipsHtml + "</div></div>";
   document.getElementById("team-tag").textContent = "Team data: " + meta.team_source;
 
-  // Team
-  var rows = data.team.rows.map(function (r) {
-    var fx = r.next_fixture;
-    var next = fx ? esc(fx.opponent) + " (" + (fx.home ? "H" : "A") + ") d" + fx.difficulty : "-";
-    return "<tr><td>" + esc(r.web_name) + "</td><td>" + esc(r.team_short || "-") + "</td><td>" + esc(r.position || "-") + "</td>" +
-      "<td class='num'>" + (r.cost != null ? fmtPrice(r.cost) : "-") + "</td>" +
-      "<td class='num'>" + (r.total_points != null ? r.total_points : "-") + "</td>" +
-      "<td class='num'>" + (r.form != null ? r.form.toFixed(1) : "-") + "</td>" +
-      "<td>" + next + "</td><td>" + esc(r.status) + "</td></tr>";
-  }).join("");
-  document.getElementById("team").innerHTML =
-    "<table><tr><th>Player</th><th>Team</th><th>Pos</th><th class='num'>Price</th><th class='num'>Pts</th><th class='num'>Form</th><th>Next</th><th>Status</th></tr>" + rows + "</table>";
+  /* --- Status helpers --- */
+  function formClass(f) { return f == null ? "" : (f >= 5 ? " form-hot" : (f >= 3 ? " form-warm" : " form-cold")); }
+  function diffClass(d) { return "fx d" + Math.max(1, Math.min(5, d || 3)); }
+  function statusInfo(s) {
+    var t = String(s || "");
+    if (t === "available") return { label: "Available", cls: "", news: "" };
+    if (/doubtful|% chance/i.test(t)) return { label: "Doubtful", cls: " warn", news: t };
+    if (/injur/i.test(t)) return { label: "Injured", cls: " bad", news: t };
+    if (/suspend/i.test(t)) return { label: "Suspended", cls: " bad", news: t };
+    if (/no live data/i.test(t)) return { label: "No live data", cls: " neutral", news: "" };
+    return { label: t, cls: " neutral", news: "" };
+  }
 
-  // Captain
-  var cap = data.captain.squad.map(function (c, i) {
-    return "<div class='card'><b>" + (i + 1) + ". " + esc(c.name) + "</b><span class='pill'>" + c.score + "</span><div class='reason'>" + esc(c.reason) + "</div></div>";
+  // Team — grouped by position
+  var POS_ORDER = ["GK", "DEF", "MID", "FWD"];
+  var POS_LABEL = { GK: "Goalkeepers", DEF: "Defenders", MID: "Midfielders", FWD: "Forwards" };
+  var groups = {};
+  data.team.rows.forEach(function (r) { (groups[r.position] = groups[r.position] || []).push(r); });
+  document.getElementById("team").innerHTML = POS_ORDER.map(function (pos) {
+    var list = groups[pos] || [];
+    if (!list.length) return "";
+    var rowsHtml = list.map(function (r) {
+      var fx = r.next_fixture;
+      var next = fx
+        ? "<span class='" + diffClass(fx.difficulty) + "'>" + esc(fx.opponent) + " (" + (fx.home ? "H" : "A") + ")</span>"
+        : "<span class='pill neutral'>No fixture</span>";
+      var st = statusInfo(r.status);
+      var news = st.news ? "<div class='player-news'>" + esc(st.news) + "</div>" : "";
+      return "<div class='player-row'><div class='player-main'>" +
+        "<div class='player-line'><span class='pos'>" + esc(r.position || "-") + "</span>" +
+        "<span class='player-name'>" + esc(r.web_name) + "</span>" +
+        "<span class='team-chip'>" + esc(r.team_short || "-") + "</span></div>" + news + "</div>" +
+        "<div class='player-stats'>" +
+        "<div class='pstat'><span class='k'>Price</span><span class='v'>" + (r.cost != null ? fmtPrice(r.cost) : "-") + "</span></div>" +
+        "<div class='pstat'><span class='k'>Pts</span><span class='v'>" + (r.total_points != null ? r.total_points : "-") + "</span></div>" +
+        "<div class='pstat'><span class='k'>Form</span><span class='v" + formClass(r.form) + "'>" + (r.form != null ? r.form.toFixed(1) : "-") + "</span></div>" +
+        "<div class='pstat'><span class='k'>Next</span>" + next + "</div>" +
+        "<span class='pill" + st.cls + "'>" + esc(st.label) + "</span>" +
+        "</div></div>";
+    }).join("");
+    return "<div class='pos-group'><h3>" + POS_LABEL[pos] + "</h3>" + rowsHtml + "</div>";
   }).join("");
+
+  // Captain — hero card for the top pick, compact cards for the rest
+  var capList = data.captain.squad;
+  var capHtml = "";
+  if (capList.length) {
+    var top = capList[0];
+    capHtml += "<div class='captain-hero'><span class='captain-star'>★ Captain</span>" +
+      "<div class='captain-name'>" + esc(top.name) + "</div>" +
+      "<div class='captain-score'>Captain score " + top.score + "</div>" +
+      "<div class='reason'>" + esc(top.reason) + "</div></div>";
+    capHtml += capList.slice(1).map(function (c, i) {
+      return "<div class='captain-alt'><span class='rank'>" + (i + 2) + "</span>" +
+        "<span class='name'>" + esc(c.name) + "</span><span class='score'>" + c.score + "</span>" +
+        "<div class='reason'>" + esc(c.reason) + "</div></div>";
+    }).join("");
+  }
   var pool = data.captain.pool.map(function (c) { return esc(c.name) + " (" + c.score + ")"; }).join(", ");
-  document.getElementById("captain").innerHTML = cap + "<p class='muted'>Wider pool: " + pool + "</p>";
+  document.getElementById("captain").innerHTML = capHtml + "<p class='muted'>Wider pool: " + pool + "</p>";
 
   // Scout
   var scout = data.scout.slice(0, 10).map(function (p, i) {
