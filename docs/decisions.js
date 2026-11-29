@@ -3,7 +3,9 @@
  * All of one gameweek's decisions live in a single versioned JSON
  * object (see emptyDecisions). The same shape maps 1:1 onto a future
  * docs/decisions.json in the repo, so syncing later means swapping
- * the storage backend, not rewriting the rules.
+ * the storage backend, not rewriting the rules. Starting XI swaps
+ * live in the same object (the `xi` field), so one save covers the
+ * whole week.
  *
  * Prices are live prices from the FPL API, the same convention as
  * the transfer suggestions: FPL selling prices can differ slightly
@@ -52,6 +54,7 @@
       rolled: false,
       chipsUsed: [], // this week's chips, subset of CHIPS
       captain: null, // web_name override, or null for the scout's pick
+      xi: [], // Starting XI swaps: {out, outTeam, in, inTeam}
     };
   }
 
@@ -65,6 +68,16 @@
       typeof t.position === "string" &&
       typeof t.outPrice === "number" &&
       typeof t.inPrice === "number"
+    );
+  }
+
+  function isWellFormedXiSwap(t) {
+    return (
+      t &&
+      typeof t.out === "string" && t.out &&
+      typeof t.outTeam === "string" && t.outTeam &&
+      typeof t.in === "string" && t.in &&
+      typeof t.inTeam === "string" && t.inTeam
     );
   }
 
@@ -87,6 +100,9 @@
     }
     if (typeof raw.captain === "string" && raw.captain) {
       d.captain = raw.captain;
+    }
+    if (Array.isArray(raw.xi)) {
+      d.xi = raw.xi.filter(isWellFormedXiSwap).map(clone);
     }
     return d;
   }

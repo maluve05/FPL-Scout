@@ -371,11 +371,36 @@ test("storage round-trips, ignores corrupt data and other gameweeks", function (
   assertDeepEqual(store2.load(13), D.emptyDecisions(13));
 });
 
+test("xi swaps validate and round-trip with the rest of the week", function () {
+  var d = D.emptyDecisions(13);
+  assertDeepEqual(d.xi, []);
+  d.xi.push({ out: "Thomas", outTeam: "COV", in: "Van Hecke", inTeam: "TOT" });
+  var store = D.createStore(D.memoryBackend());
+  assertEqual(store.save(d), true);
+  var loaded = store.load(13);
+  assertDeepEqual(loaded.xi, [{ out: "Thomas", outTeam: "COV", in: "Van Hecke", inTeam: "TOT" }]);
+  // Malformed swaps are dropped, well-formed ones kept.
+  var validated = D.validateDecisions({
+    version: 1, gameweek: 13,
+    xi: [
+      { out: "Thomas", outTeam: "COV", in: "Van Hecke", inTeam: "TOT" },
+      { out: "Thomas" },
+      "nope",
+      null,
+    ],
+  }, 13);
+  assertEqual(validated.xi.length, 1);
+  assertEqual(validated.xi[0].in, "Van Hecke");
+  // Weeks saved before xi existed still load (xi defaults to []).
+  var old = D.validateDecisions({ version: 1, gameweek: 13, transfers: [] }, 13);
+  assertDeepEqual(old.xi, []);
+});
+
 test("serialise produces the documented JSON shape for the future repo file", function () {
   var d = D.emptyDecisions(13);
   d.transfers.push(transfer(row(baseData(), "Haaland"), { name: "Barry", team: "EVE", position: "FWD", price: 5.7 }));
   var parsed = JSON.parse(D.createStore(D.memoryBackend()).serialise(d));
-  assertDeepEqual(Object.keys(parsed).sort(), ["captain", "chipsUsed", "gameweek", "rolled", "transfers", "version"]);
+  assertDeepEqual(Object.keys(parsed).sort(), ["captain", "chipsUsed", "gameweek", "rolled", "transfers", "version", "xi"]);
   assertEqual(parsed.version, 1);
   assertEqual(parsed.gameweek, 13);
   assertEqual(parsed.transfers[0].out, "Haaland");
