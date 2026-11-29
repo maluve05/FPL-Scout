@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FPL Scout — Tehj's Fantasy Premier League helper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2337003c'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='36' font-weight='bold' fill='%2300ff85' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -253,13 +254,71 @@
   .captain-alt .score { font-weight: 800; color: var(--green); }
   .captain-alt .reason { flex-basis: 100%; margin-top: 0; }
 
-  /* Legacy table styling (kept for sections not yet restyled) */
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-  td.num, th.num { text-align: right; }
+  /* ---------- Scout leaderboard ---------- */
+  .scout-row {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .rank {
+    font-family: "Archivo", sans-serif; font-weight: 800; font-size: 16px;
+    width: 34px; height: 34px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .06); color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .rank.top3 { background: var(--green); color: #0a0a0a; border-color: transparent; }
+  .scout-main { flex: 1; min-width: 0; }
+  .scout-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .scout-name { font-weight: 700; font-size: 15px; }
+  .scout-flags { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  .scout-stats { display: flex; gap: 14px; flex-shrink: 0; align-items: center; }
+  .scout-score { text-align: right; }
+  .scout-score .k { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  .scout-score .v { font-family: "Archivo", sans-serif; font-size: 22px; font-weight: 800; color: var(--green); }
 
-  footer { color: var(--faint); font-size: 12px; padding: 0 20px 30px; max-width: 1080px; margin: 0 auto; }
+  /* ---------- Transfers ---------- */
+  .transfer-card { margin-bottom: 12px; }
+  .sell-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sell-tag {
+    font-family: "Archivo", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .12em;
+    color: #0a0a0a; background: var(--amber);
+    padding: 3px 9px; border-radius: 6px;
+  }
+  .swap { display: flex; gap: 9px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .swap .arrow { color: var(--green); font-weight: 800; flex-shrink: 0; }
+  .swap .swap-body { min-width: 0; }
+  .swap .swap-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- Fixture runs ---------- */
+  .run-group h3 {
+    font-family: "Archivo", sans-serif;
+    font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 18px 0 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .run-group h3::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); }
+  .run-row {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+  }
+  .run-team { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 15px; width: 42px; flex-shrink: 0; }
+  .run-avg { flex-shrink: 0; }
+  .run-fx { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+  .bd-note { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  footer { border-top: 1px solid var(--line-soft); }
+  .footer-inner { max-width: 1080px; margin: 0 auto; padding: 20px 20px 30px; }
+  .footer-inner .src { font-weight: 700; color: var(--muted); }
+  .footer-inner .gen { color: var(--faint); margin-top: 2px; }
 
   @media (max-width: 640px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -267,7 +326,13 @@
     main { padding: 20px 16px 8px; }
     .player-row { flex-direction: column; align-items: stretch; gap: 10px; }
     .player-stats { flex-wrap: wrap; gap: 8px 14px; justify-content: space-between; }
-    th:nth-child(n+6), td:nth-child(n+6) { display: none; }
+    .scout-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "rank main score" "stats stats stats"; row-gap: 10px; }
+    .scout-row .rank { grid-area: rank; }
+    .scout-main { grid-area: main; }
+    .scout-score { grid-area: score; }
+    .scout-stats { grid-area: stats; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
+    .run-row { flex-wrap: wrap; }
+    .run-fx { flex-basis: 100%; }
   }
 </style>
 </head>
@@ -427,44 +492,74 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
   var pool = data.captain.pool.map(function (c) { return esc(c.name) + " (" + c.score + ")"; }).join(", ");
   document.getElementById("captain").innerHTML = capHtml + "<p class='muted'>Wider pool: " + pool + "</p>";
 
-  // Scout
-  var scout = data.scout.slice(0, 10).map(function (p, i) {
-    var flags = [];
-    if (p.status !== "a") flags.push(p.status);
-    if (p.congested) flags.push("congested");
-    if (p.blank) flags.push("blank");
-    return "<tr><td>" + (i + 1) + "</td><td>" + esc(p.name) + "</td><td>" + esc(p.team) + "</td><td>" + esc(p.position) + "</td>" +
-      "<td class='num'>" + fmtPrice(p.price) + "</td><td class='num'>" + p.form.toFixed(1) + "</td>" +
-      "<td class='num'>" + p.value.toFixed(2) + "</td><td class='num'>" + (p.ease != null ? p.ease.toFixed(1) : "-") + "</td>" +
-      "<td class='num'>" + p.xgi90.toFixed(2) + "</td><td class='num'>" + p.score + "</td><td>" + (flags.join(", ") || "-") + "</td></tr>";
-  }).join("");
-  document.getElementById("scout").innerHTML =
-    "<table><tr><th>#</th><th>Player</th><th>Team</th><th>Pos</th><th class='num'>Price</th><th class='num'>Form</th><th class='num'>Val</th><th class='num'>Ease</th><th class='num'>xGI/90</th><th class='num'>Score</th><th>Flags</th></tr>" + scout + "</table>";
-
-  // Transfers
-  var tr = data.transfers.map(function (t) {
-    var opts = t.options.length ? t.options.map(function (o) {
-      return "<div class='reason'>→ <b>" + esc(o.name) + "</b> (" + esc(o.team) + ", " + fmtPrice(o.price) + ") — " + esc(o.reason) + "</div>";
-    }).join("") : "<div class='reason'>No affordable, rule-legal replacement found.</div>";
-    return "<div class='card'><b>Sell? " + esc(t.sell_name) + "</b> (" + esc(t.sell_team) + ", " + fmtPrice(t.sell_price) + ")<div class='reason'>" + esc(t.sell_reason) + "</div>" + opts + "</div>";
-  }).join("");
-  document.getElementById("transfers").innerHTML = tr || "<p class='muted'>No sell candidates stand out right now.</p>";
-
-  // Fixtures
-  function runTable(title, runs) {
-    var body = runs.map(function (r) {
-      return "<tr><td>" + esc(r.team) + "</td><td class='num'>" + r.avg_difficulty.toFixed(2) + "</td><td>" + esc(r.fixtures) + "</td></tr>";
-    }).join("");
-    return "<h3>" + title + "</h3><table><tr><th>Team</th><th class='num'>Avg difficulty</th><th>Fixtures</th></tr>" + body + "</table>";
+  // Scout — ranked leaderboard rows
+  function scoutFlag(s) {
+    var map = { d: ["Doubtful", " warn"], i: ["Injured", " bad"], s: ["Suspended", " bad"], u: ["Unavailable", " neutral"], n: ["Not available", " neutral"] };
+    var m = map[s];
+    return m ? "<span class='pill" + m[1] + "'>" + m[0] + "</span>" : "";
   }
-  var blanks = data.fixtures.blanks.length ? "Blanks: " + data.fixtures.blanks.map(function (b) { return esc(b.team) + " (GW" + b.gameweeks.join(", GW") + ")"; }).join(", ") : "Blanks: none in this window.";
-  var doubles = data.fixtures.doubles.length ? "Doubles: " + data.fixtures.doubles.map(function (b) { return esc(b.team) + " (GW" + b.gameweeks.join(", GW") + ")"; }).join(", ") : "Doubles: none in this window.";
-  document.getElementById("fixtures").innerHTML = runTable("Easiest runs", data.fixtures.best) + runTable("Hardest runs", data.fixtures.worst) +
-    "<p class='muted'>" + blanks + "<br>" + doubles + "</p>";
+  document.getElementById("scout").innerHTML = data.scout.slice(0, 10).map(function (p, i) {
+    var flags = scoutFlag(p.status);
+    if (p.congested) flags += "<span class='pill info'>Congested</span>";
+    if (p.blank) flags += "<span class='pill neutral'>Blank GW</span>";
+    return "<div class='scout-row'><span class='rank" + (i < 3 ? " top3" : "") + "'>" + (i + 1) + "</span>" +
+      "<div class='scout-main'><div class='scout-line'><span class='scout-name'>" + esc(p.name) + "</span>" +
+      "<span class='team-chip'>" + esc(p.team) + "</span><span class='pos'>" + esc(p.position) + "</span></div>" +
+      (flags ? "<div class='scout-flags'>" + flags + "</div>" : "") + "</div>" +
+      "<div class='scout-stats'>" +
+      "<div class='pstat'><span class='k'>Price</span><span class='v'>" + fmtPrice(p.price) + "</span></div>" +
+      "<div class='pstat'><span class='k'>Form</span><span class='v" + formClass(p.form) + "'>" + p.form.toFixed(1) + "</span></div>" +
+      "<div class='pstat'><span class='k'>Value</span><span class='v'>" + p.value.toFixed(2) + "</span></div>" +
+      "<div class='pstat'><span class='k'>Ease</span><span class='v'>" + (p.ease != null ? p.ease.toFixed(1) : "-") + "</span></div>" +
+      "<div class='pstat'><span class='k'>xGI/90</span><span class='v'>" + p.xgi90.toFixed(2) + "</span></div>" +
+      "</div><div class='scout-score'><span class='k'>Score</span><span class='v'>" + p.score + "</span></div></div>";
+  }).join("");
 
-  document.getElementById("footer").textContent =
-    "Data: official Fantasy Premier League API. Generated " + meta.generated_at + ". " +
-    (meta.notes.length ? meta.notes.join(" ") : "");
+  // Transfers — sell cards with swap options
+  document.getElementById("transfers").innerHTML = data.transfers.map(function (t) {
+    var opts = t.options.length ? t.options.map(function (o) {
+      return "<div class='swap'><span class='arrow'>→</span><div class='swap-body'>" +
+        "<div class='swap-line'><b>" + esc(o.name) + "</b><span class='team-chip'>" + esc(o.team) + "</span>" +
+        "<span class='muted'>" + fmtPrice(o.price) + "</span></div>" +
+        "<div class='reason'>" + esc(o.reason) + "</div></div></div>";
+    }).join("") : "<div class='reason'>No affordable, rule-legal replacement found.</div>";
+    return "<div class='card transfer-card'><div class='sell-head'><span class='sell-tag'>SELL</span>" +
+      "<b>" + esc(t.sell_name) + "</b><span class='team-chip'>" + esc(t.sell_team) + "</span>" +
+      "<span class='muted'>" + fmtPrice(t.sell_price) + "</span></div>" +
+      "<div class='reason'>" + esc(t.sell_reason) + "</div>" + opts + "</div>";
+  }).join("") || "<p class='muted'>No sell candidates stand out right now.</p>";
+
+  // Fixtures — difficulty chips per game
+  function fixtureChips(str) {
+    var out = [];
+    var re = /([A-Z]{3}) \((H|A)\) d([1-5])/g, m;
+    while ((m = re.exec(str)) !== null) {
+      out.push("<span class='fx d" + m[3] + "'>" + esc(m[1]) + " · " + m[2] + "</span>");
+    }
+    return out.length ? out.join("") : esc(str);
+  }
+  function runGroup(title, runs) {
+    var body = runs.map(function (r) {
+      return "<div class='run-row'><span class='run-team'>" + esc(r.team) + "</span>" +
+        "<span class='fx d" + Math.max(1, Math.min(5, Math.round(r.avg_difficulty))) + "'>avg " + r.avg_difficulty.toFixed(2) + "</span>" +
+        "<div class='run-fx'>" + fixtureChips(r.fixtures) + "</div></div>";
+    }).join("");
+    return "<div class='run-group'><h3>" + title + "</h3>" + body + "</div>";
+  }
+  var bdHtml = "";
+  if (data.fixtures.blanks.length || data.fixtures.doubles.length) {
+    bdHtml = "<div class='bd-note'>" +
+      data.fixtures.blanks.map(function (b) { return "<span class='pill warn'>Blank: " + esc(b.team) + " GW" + b.gameweeks.join(", GW") + "</span>"; }).join("") +
+      data.fixtures.doubles.map(function (b) { return "<span class='pill'>Double: " + esc(b.team) + " GW" + b.gameweeks.join(", GW") + "</span>"; }).join("") + "</div>";
+  } else {
+    bdHtml = "<p class='muted'>Blanks: none in this window. Doubles: none in this window.</p>";
+  }
+  document.getElementById("fixtures").innerHTML =
+    runGroup("Easiest runs", data.fixtures.best) + runGroup("Hardest runs", data.fixtures.worst) + bdHtml;
+
+  document.getElementById("footer").innerHTML =
+    "<div class='footer-inner'><div class='src'>Data: official Fantasy Premier League API</div>" +
+    "<div class='gen'>Generated " + esc(meta.generated_at) + ". " + esc(meta.notes.length ? meta.notes.join(" ") : "") + "</div></div>";
 }).catch(function (err) {
   document.getElementById("countdown-date").textContent = "Could not load data.json — run `python run.py refresh && python run.py export`.";
 });
