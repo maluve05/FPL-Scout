@@ -10,6 +10,7 @@ Fantasy Premier League scout and helper — form, fixtures, value, transfers and
 - Ranks the best players to watch by form, value, fixture difficulty, expected goals/assists and ICT index
 - Suggests transfers that respect the FPL rules (budget, 3-per-club, 15 players)
 - Picks a captain for the next gameweek, from your squad and from the wider pool
+- Records your weekly decisions (transfers, rolls, chips, captain) in a "My week" section and recomputes the whole page from them
 - Maps fixture difficulty for the next five gameweeks, including blank and double gameweeks
 - Exports a dashboard for GitHub Pages
 
@@ -34,6 +35,30 @@ Your squad lives in `config/team.yaml` as a snapshot (taken 27 Nov 2026, after t
 To find your entry ID, open your team on the FPL site — the number in the URL after `/entry/` is your ID, e.g. `fantasy.premierleague.com/entry/1234567/event/13/`.
 
 The snapshot also records your bank (£3.3m), free transfers (0), and chips used (wildcard GW6, free hit GW4; bench boost and triple captain still available). These are updated from the API automatically when an entry ID is set.
+
+## My week
+
+The dashboard has a "My week" section at the top. Each gameweek you record your decisions there and the whole page updates from them:
+
+- **Transfers** — pick a player out and a player in (from the scout list or the suggested swaps). The cost is shown before you add it: free if you have a free transfer banked, −4 points per extra transfer. A transfer that would take the bank negative, break the 3-per-club rule, use the wrong position or bring in an injured player is blocked, with the reason shown.
+- **Roll** — bank a free transfer for next week (max 5 banked). You cannot roll and transfer in the same week.
+- **Chips** — tap to use Wildcard, Free Hit, Bench Boost or Triple Captain. Only one chip per gameweek; chips already used in earlier weeks are shown as used. Wildcard and Free Hit make that week's transfers free; Triple Captain doubles the captain's score.
+- **Captain** — override the scout's pick with your own. The hero card, the alternates and the stat strip all follow your pick.
+- **Undo and reset** — every recorded decision can be removed, and the week can be reset entirely.
+
+The page recomputes everything from your decisions: free transfers left, bank, squad (new signings are flagged NEW), the captain pick and the transfer suggestions (sold players are removed and the remaining swaps are re-checked against your new bank).
+
+Decisions are saved in your browser (localStorage), keyed per gameweek, so they survive reloads on that device. They are not synced yet — see below.
+
+### Syncing decisions to the repo (next step)
+
+The decision state is one versioned JSON object (see `docs/decisions.js` — `emptyDecisions`), and the same shape is the future repo file `docs/decisions.json`. The plan, in order:
+
+1. **Copy-and-commit (recommended first step):** the dashboard gets a "Copy decisions JSON" button. You paste it into `docs/decisions.json` on github.com and commit. No new infrastructure, no tokens, uses your existing GitHub login.
+2. **The daily workflow reads it:** `export` merges `docs/decisions.json` into `data.json` (as `team.decisions`), so the dashboard's starting bank, free transfers and squad already reflect last week's decisions on every device — the page loads the repo decisions as its base state and localStorage holds only newer, unsynced edits (marked "not synced yet").
+3. **Later, optional:** a `workflow_dispatch` workflow that takes the decisions JSON as an input, so you can save from the Actions tab instead of editing a file.
+
+Why this order: the page code does not change — only the storage backend gains a "remote" source — and nothing needs a server, a token or a paid service. Until then, each week starts from the dashboard's bank and free transfers, so after the deadline update `config/team.yaml` (squad, bank, free transfers, chips) to match what you actually did, or the next week's starting numbers will be stale.
 
 ## Setup
 
@@ -97,6 +122,13 @@ python run.py export   # writes docs/data.json
 ## Scheduled refresh
 
 `.github/workflows/refresh.yml` refreshes the data and re-exports the dashboard daily at 07:00 UTC (and can be run by hand from the Actions tab). The SQLite cache stays gitignored — only `docs/data.json` is committed back.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests   # Python rules (scout, transfers, captain, fixtures, config, store)
+node tests/test_decisions.js            # My week decision rules and storage (no dependencies)
+```
 
 ## Notes and limits
 
