@@ -303,6 +303,8 @@ test("captain override replaces the pick; triple captain doubles the score", fun
   assertEqual(view.captain.name, "Rogers");
   assertEqual(view.captain.score, 8.2);
   assertEqual(view.captainIsOverride, true);
+  assert(!view.captainAlts.some(function (c) { return c.name === "Rogers"; }), "override is not also an alternate");
+  assertEqual(view.captainAlts[0].name, "Wirtz");
   d.chipsUsed = ["triple_captain"];
   view = D.applyDecisions(data, d);
   assertEqual(view.captain.score, 16.4);

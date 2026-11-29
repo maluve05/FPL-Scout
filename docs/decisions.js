@@ -337,7 +337,9 @@
       captain: captain,
       captainIsOverride: isOverride,
       captainTripled: tripled,
-      captainAlts: captainList.slice(captain && !isOverride ? 1 : 0),
+      captainAlts: captainList.filter(function (c) {
+        return !captain || c.name !== captain.name;
+      }),
       chips: chips,
     };
   }
