@@ -4,61 +4,246 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FPL Scout — Tehj's Fantasy Premier League helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #15001d;
+    --bg-2: #1e0029;
+    --card: #260431;
+    --card-2: #2e0539;
+    --line: rgba(255, 255, 255, .09);
+    --line-soft: rgba(255, 255, 255, .06);
+    --ink: #f7f2fa;
+    --muted: #c3aecf;
+    --faint: #9b85a8;
+    --plum: #37003c;
+    --plum-2: #4a1259;
+    --green: #00ff85;
+    --green-deep: #00c96b;
+    --lime: #a3e635;
+    --amber: #fbbf24;
+    --orange: #fb923c;
+    --red: #ff5c6c;
+    --red-deep: #dc2626;
+    --sky: #7dd3fc;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #e6edf3; }
-  header { padding: 28px 20px 20px; border-bottom: 1px solid #21262d; }
-  h1 { margin: 0 0 6px; font-size: 26px; }
-  h2 { font-size: 18px; margin: 0 0 12px; }
-  .sub { color: #8b949e; font-size: 14px; }
-  .deadline { margin-top: 12px; font-size: 16px; }
-  .deadline b { color: #58a6ff; }
-  main { max-width: 960px; margin: 0 auto; padding: 20px; }
-  section { margin-bottom: 32px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #21262d; white-space: nowrap; }
-  th { color: #8b949e; font-weight: 600; }
-  td.num, th.num { text-align: right; }
-  .card { background: #161b22; border: 1px solid #21262d; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(1100px 480px at 85% -10%, rgba(0, 255, 133, .10), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(122, 31, 162, .45), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, #37003c 0%, #2a0140 42%, #160028 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 88px, rgba(255,255,255,.035) 88px 89px);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; right: -70px; top: -70px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(0,255,133,.28), transparent 65%);
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; max-width: 1080px; margin: 0 auto; padding: 34px 20px 26px; }
+  .eyebrow {
+    font-family: "Archivo", sans-serif;
+    font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--green);
+  }
+  h1 {
+    font-family: "Archivo", sans-serif;
+    font-size: clamp(40px, 9vw, 64px);
+    font-weight: 900; letter-spacing: -.02em; line-height: .95;
+    margin: 8px 0 10px;
+  }
+  h1 .accent { color: var(--green); }
+  .sub { color: #d9c8e2; font-size: 15px; max-width: 560px; margin: 0; }
+
+  /* Countdown */
+  .countdown {
+    margin-top: 22px;
+    background: rgba(0, 0, 0, .28);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--radius);
+    padding: 16px 18px 18px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(4px);
+  }
+  .countdown-label {
+    font-family: "Archivo", sans-serif;
+    font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: #e9dcf0;
+  }
+  .countdown-label b { color: var(--green); }
+  .tiles { display: flex; gap: 10px; margin-top: 12px; }
+  .tile {
+    flex: 1; min-width: 0;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 12px;
+    padding: 10px 4px 8px;
+    text-align: center;
+  }
+  .tile .num {
+    display: block;
+    font-family: "Archivo", sans-serif;
+    font-size: clamp(26px, 7vw, 36px); font-weight: 800; line-height: 1;
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+  .tile .unit { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .countdown-date { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  /* Stat strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+  .stat {
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .stat .k { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font-family: "Archivo", sans-serif; font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .stat .v .unit { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1080px; margin: 0 auto; padding: 26px 20px 10px; }
+  section { margin-bottom: 36px; }
+  .section-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .section-head h2 {
+    font-family: "Archivo", sans-serif;
+    font-size: 22px; font-weight: 800; letter-spacing: -.01em; margin: 0;
+  }
+  .section-head .tag {
+    font-size: 12px; font-weight: 700; color: var(--green);
+    background: rgba(0, 255, 133, .10);
+    border: 1px solid rgba(0, 255, 133, .25);
+    padding: 2px 9px; border-radius: 20px;
+  }
+  .section-sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+
+  /* ---------- Shared bits ---------- */
+  .card {
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
   .card b { font-size: 15px; }
-  .reason { color: #8b949e; font-size: 13px; margin-top: 4px; }
-  .pill { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 20px; background: #1f6feb33; color: #58a6ff; margin-left: 6px; }
-  .pill.warn { background: #d299221f; color: #d29922; }
-  .totals { font-size: 15px; margin-top: 10px; }
-  .totals b { color: #58a6ff; }
-  footer { color: #8b949e; font-size: 12px; padding: 0 20px 28px; max-width: 960px; margin: 0 auto; }
-  .muted { color: #8b949e; font-size: 13px; }
-  @media (max-width: 640px) { th:nth-child(n+6), td:nth-child(n+6) { display: none; } }
+  .reason { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700; line-height: 1;
+    padding: 4px 8px; border-radius: 20px;
+    background: rgba(0, 255, 133, .12); color: var(--green);
+    border: 1px solid rgba(0, 255, 133, .25);
+    white-space: nowrap;
+  }
+  .pill.warn { background: rgba(251, 191, 36, .12); color: var(--amber); border-color: rgba(251, 191, 36, .3); }
+  .pill.bad { background: rgba(255, 92, 108, .12); color: var(--red); border-color: rgba(255, 92, 108, .3); }
+  .pill.info { background: rgba(125, 211, 252, .12); color: var(--sky); border-color: rgba(125, 211, 252, .3); }
+  .pill.neutral { background: rgba(255, 255, 255, .07); color: var(--muted); border-color: var(--line); }
+  .pos {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 20px; padding: 0 6px;
+    font-size: 10px; font-weight: 800; letter-spacing: .06em;
+    border-radius: 6px; background: var(--plum-2); color: #e9d5ff;
+    border: 1px solid rgba(255, 255, 255, .12);
+  }
+  .team-chip {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px;
+    background: rgba(255, 255, 255, .07); color: var(--muted);
+    border: 1px solid var(--line-soft);
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Legacy table styling (kept for sections not yet restyled) */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  td.num, th.num { text-align: right; }
+
+  footer { color: var(--faint); font-size: 12px; padding: 0 20px 30px; max-width: 1080px; margin: 0 auto; }
+
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hero-inner { padding: 28px 16px 22px; }
+    main { padding: 20px 16px 8px; }
+    th:nth-child(n+6), td:nth-child(n+6) { display: none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>FPL Scout</h1>
-  <div class="sub">Form, fixtures, value, transfers and captain picks — from the official FPL API.</div>
-  <div class="deadline" id="deadline">Loading…</div>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Fantasy Premier League · 2026/27</div>
+    <h1>FPL <span class="accent">Scout</span></h1>
+    <p class="sub">Form, fixtures, value, transfers and captain picks — from the official FPL API.</p>
+    <div class="countdown" id="countdown">
+      <div class="countdown-label" id="countdown-label">Next deadline</div>
+      <div class="tiles">
+        <div class="tile"><span class="num" id="cd-d">–</span><span class="unit">Days</span></div>
+        <div class="tile"><span class="num" id="cd-h">–</span><span class="unit">Hours</span></div>
+        <div class="tile"><span class="num" id="cd-m">–</span><span class="unit">Mins</span></div>
+        <div class="tile"><span class="num" id="cd-s">–</span><span class="unit">Secs</span></div>
+      </div>
+      <div class="countdown-date" id="countdown-date">Loading…</div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
 </header>
 <main>
   <section>
-    <h2>My team</h2>
+    <div class="section-head"><h2>My team</h2><span class="tag" id="team-tag"></span></div>
+    <p class="section-sub">Live prices, form, next fixture and status for your squad.</p>
     <div id="team"></div>
   </section>
   <section>
-    <h2>Captain — next gameweek</h2>
+    <div class="section-head"><h2>Captain — next gameweek</h2></div>
+    <p class="section-sub">The best armband call from your squad, plus the wider pool.</p>
     <div id="captain"></div>
   </section>
   <section>
-    <h2>Top scout picks</h2>
+    <div class="section-head"><h2>Top scout picks</h2></div>
+    <p class="section-sub">Best players to watch, ranked by form, value, fixtures and expected output.</p>
     <div id="scout"></div>
     <p class="muted">Score = 2× form + 10× value + 2× fixture ease + 8× expected goal involvements per 90 + 0.15× ICT per game. Injured players excluded; doubtful flagged. Rotation flags cover league fixture congestion only — European and cup fixtures are not published by the FPL API.</p>
   </section>
   <section>
-    <h2>Transfers to consider</h2>
+    <div class="section-head"><h2>Transfers to consider</h2></div>
+    <p class="section-sub">Sell candidates and realistic swaps — every suggestion is rule-checked.</p>
     <div id="transfers"></div>
     <p class="muted">Every suggestion is checked against the FPL rules (same position, affordable, max 3 per club). Prices are live prices from the API.</p>
   </section>
   <section>
-    <h2>Fixture runs — next 5 gameweeks</h2>
+    <div class="section-head"><h2>Fixture runs — next 5 gameweeks</h2></div>
+    <p class="section-sub">The kindest and toughest runs ahead, with difficulty colour-coded.</p>
     <div id="fixtures"></div>
     <p class="muted">Fixture data covers Premier League games only.</p>
   </section>
@@ -72,16 +257,42 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
   var meta = data.meta;
   var gw = meta.next_gameweek ? "Gameweek " + meta.next_gameweek : "";
   var deadline = meta.next_deadline ? new Date(meta.next_deadline) : null;
-  var dl = document.getElementById("deadline");
+
+  /* --- Countdown tiles --- */
+  var label = document.getElementById("countdown-label");
+  var dateLine = document.getElementById("countdown-date");
+  function setTile(id, v) { document.getElementById(id).textContent = v; }
   function tick() {
-    if (!deadline) { dl.textContent = gw; return; }
+    if (!deadline) { label.innerHTML = esc(gw); dateLine.textContent = ""; return; }
+    label.innerHTML = "<b>" + esc(gw) + "</b> deadline";
     var ms = deadline - new Date();
-    if (ms < 0) { dl.innerHTML = "<b>" + esc(gw) + "</b> — deadline passed"; return; }
-    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000),
-        m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
-    dl.innerHTML = "<b>" + esc(gw) + "</b> deadline in " + d + "d " + h + "h " + m + "m " + s + "s";
+    if (ms < 0) {
+      setTile("cd-d", "0"); setTile("cd-h", "0"); setTile("cd-m", "0"); setTile("cd-s", "0");
+      dateLine.textContent = "Deadline passed";
+      return;
+    }
+    setTile("cd-d", Math.floor(ms / 86400000));
+    setTile("cd-h", Math.floor(ms % 86400000 / 3600000));
+    setTile("cd-m", Math.floor(ms % 3600000 / 60000));
+    setTile("cd-s", Math.floor(ms % 60000 / 1000));
+    dateLine.textContent = deadline.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   tick(); setInterval(tick, 1000);
+
+  /* --- Stat strip --- */
+  var chips = data.team.chips || {};
+  var avail = [];
+  if (chips.bench_boost === "available") avail.push("Bench Boost");
+  if (chips.triple_captain === "available") avail.push("Triple Captain");
+  var chipsHtml = avail.length
+    ? avail.map(function (c) { return "<span class='pill'>" + esc(c) + "</span>"; }).join("")
+    : "<span class='pill neutral'>No chips left</span>";
+  document.getElementById("stats").innerHTML =
+    "<div class='stat'><div class='k'>Squad value</div><div class='v'>" + fmtPrice(data.team.squad_value) + "</div></div>" +
+    "<div class='stat'><div class='k'>Bank</div><div class='v'>" + fmtPrice(data.team.bank) + "</div></div>" +
+    "<div class='stat'><div class='k'>Free transfers</div><div class='v'>" + data.team.free_transfers + "</div></div>" +
+    "<div class='stat'><div class='k'>Chips available</div><div class='chip-row'>" + chipsHtml + "</div></div>";
+  document.getElementById("team-tag").textContent = "Team data: " + meta.team_source;
 
   // Team
   var rows = data.team.rows.map(function (r) {
@@ -94,8 +305,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
       "<td>" + next + "</td><td>" + esc(r.status) + "</td></tr>";
   }).join("");
   document.getElementById("team").innerHTML =
-    "<table><tr><th>Player</th><th>Team</th><th>Pos</th><th class='num'>Price</th><th class='num'>Pts</th><th class='num'>Form</th><th>Next</th><th>Status</th></tr>" + rows + "</table>" +
-    "<div class='totals'>Squad value <b>" + fmtPrice(data.team.squad_value) + "</b> &nbsp;·&nbsp; Bank <b>" + fmtPrice(data.team.bank) + "</b> &nbsp;·&nbsp; Free transfers <b>" + data.team.free_transfers + "</b> &nbsp;·&nbsp; Team data: " + esc(meta.team_source) + "</div>";
+    "<table><tr><th>Player</th><th>Team</th><th>Pos</th><th class='num'>Price</th><th class='num'>Pts</th><th class='num'>Form</th><th>Next</th><th>Status</th></tr>" + rows + "</table>";
 
   // Captain
   var cap = data.captain.squad.map(function (c, i) {
@@ -143,7 +353,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
     "Data: official Fantasy Premier League API. Generated " + meta.generated_at + ". " +
     (meta.notes.length ? meta.notes.join(" ") : "");
 }).catch(function (err) {
-  document.getElementById("deadline").textContent = "Could not load data.json — run `python run.py refresh && python run.py export`.";
+  document.getElementById("countdown-date").textContent = "Could not load data.json — run `python run.py refresh && python run.py export`.";
 });
 </script>
 </body>
