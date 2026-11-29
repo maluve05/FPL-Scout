@@ -11,6 +11,7 @@ Fantasy Premier League scout and helper — form, fixtures, value, transfers and
 - Suggests transfers that respect the FPL rules (budget, 3-per-club, 15 players)
 - Picks a captain for the next gameweek, from your squad and from the wider pool
 - Records your weekly decisions (transfers, rolls, chips, captain) in a "My week" section and recomputes the whole page from them
+- Picks your starting XI and bench in auto-sub order for the gameweek, from your squad after your My week decisions — with swaps you control
 - Maps fixture difficulty for the next five gameweeks, including blank and double gameweeks
 - Exports a dashboard for GitHub Pages
 
@@ -49,6 +50,19 @@ The dashboard has a "My week" section at the top. Each gameweek you record your 
 The page recomputes everything from your decisions: free transfers left, bank, squad (new signings are flagged NEW), the captain pick and the transfer suggestions (sold players are removed and the remaining swaps are re-checked against your new bank).
 
 Decisions are saved in your browser (localStorage), keyed per gameweek, so they survive reloads on that device. They are not synced yet — see below.
+
+## Starting XI & bench
+
+The dashboard has a "Starting XI & bench" section, right after My week. It recommends your best 11 starters and your bench in auto-sub order (1st to 4th sub) for the current gameweek, from your squad *after* your My week decisions — a transferred-in player is eligible, a transferred-out player is gone.
+
+- **How players are ranked** — by the same expected-output formula as the captain picks: `(form + 1) × (6 − difficulty) / 3 + 2 × xGI/90`, where difficulty is this gameweek's fixture difficulty (1–5) and xGI/90 comes from the scout list when the player is on it. Each pick shows a one-line reason (form, fixture, xGI/90).
+- **Formation** — the picker tries all seven FPL-legal formations (3-4-3, 3-5-2, 4-3-3, 4-4-2, 4-5-1, 5-3-2, 5-4-1: 1 GK, 3–5 defenders, 3–5 midfielders, 1–3 forwards) and takes the one with the highest total score. The formation and the model total are shown at the top.
+- **Availability** — injured players never start, players with no fixture this gameweek score 0 and are benched, doubtful players are marked down (×0.75) and congested ones slightly (×0.9).
+- **Captain** — your captain (your override, or the scout's pick) is always among the starters, marked with the ★ Captain badge. If the recommendation left them out, the lowest-scoring starter in their position is benched instead and the swap is flagged.
+- **Your swaps** — tap Swap on any starter to swap in a bench player. Same-position swaps always work; cross-position swaps work when the formation stays legal. Your swaps are saved for the gameweek in the same decisions object as My week (`decisions.xi` in `docs/decisions.js`), each with an undo, plus a reset for the XI alone. The captain can't be swapped out — change the armband in My week instead.
+- **Bench order** — the four non-starters, highest expected points first. The note under the bench explains the auto-sub rules: subs come on in order, but only if the formation stays legal — a goalkeeper only replaces a goalkeeper.
+
+New signings have no fixture on their squad row, so the picker uses their 3-week fixture average from the scout list instead (or an average fixture if even that is missing) — the reason line says so. The model is a form-and-fixture guide, not a projection engine: it does not know about team news, line-up leaks or European/cup rotation beyond the congestion flag.
 
 ### Syncing decisions to the repo (next step)
 
@@ -117,7 +131,7 @@ Fixture difficulty for every club over the next five gameweeks, the best and wor
 python run.py export   # writes docs/data.json
 ```
 
-`docs/index.html` reads `docs/data.json` and shows your team, the top scout picks, the captain pick, fixture runs and the next deadline with a countdown. Enable GitHub Pages on the `docs/` folder to publish it.
+`docs/index.html` reads `docs/data.json` and shows your team, your starting XI and bench, the top scout picks, the captain pick, fixture runs and the next deadline with a countdown. Enable GitHub Pages on the `docs/` folder to publish it.
 
 ## Scheduled refresh
 
@@ -128,6 +142,7 @@ python run.py export   # writes docs/data.json
 ```bash
 python3 -m unittest discover -s tests   # Python rules (scout, transfers, captain, fixtures, config, store)
 node tests/test_decisions.js            # My week decision rules and storage (no dependencies)
+node tests/test_xi.js                   # Starting XI & bench picker (no dependencies)
 ```
 
 ## Notes and limits
