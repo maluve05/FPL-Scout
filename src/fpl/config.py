@@ -12,6 +12,9 @@ import yaml
 POSITION_IDS = {"GK": 1, "DEF": 2, "MID": 3, "FWD": 4}
 POSITION_NAMES = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 
+# The FPL rules: one free transfer per gameweek, banked up to five.
+MAX_BANKED_TRANSFERS = 5
+
 
 def load_config(path):
     """Load config/team.yaml. Returns a dict with defaults filled in."""
@@ -102,7 +105,7 @@ def _squad_from_entry(store, api, entry_id, gameweek):
                 "position": POSITION_NAMES.get(player["element_type"]),
                 "cost_snapshot": player["now_cost"] / 10.0,
                 "player": player,
-                "source": "entry",
+                "source": "live",
                 "is_captain": pick.get("is_captain", False),
                 "is_vice_captain": pick.get("is_vice_captain", False),
             }
@@ -113,7 +116,7 @@ def _squad_from_entry(store, api, entry_id, gameweek):
 def resolve_squad(store, config, api=None):
     """Return (squad, source, notes).
 
-    source is 'entry' when the live squad was pulled from the API, or
+    source is 'live' when the squad was pulled from the API, or
     'snapshot' otherwise. notes lists anything the user should know
     (fallback used, players unmatched). Each squad entry carries the
     live player dict (or None when unmatched) plus its snapshot data.
@@ -132,7 +135,7 @@ def resolve_squad(store, config, api=None):
                     "Entry picks contained %d player id(s) not in the "
                     "cache; refresh and try again." % len(unmatched)
                 )
-            return squad, "entry", notes
+            return squad, "live", notes
         except Exception as exc:  # noqa: BLE001 - fall back, never crash
             notes.append(
                 "Live squad fetch failed (%s); using the snapshot "
@@ -145,3 +148,80 @@ def resolve_squad(store, config, api=None):
             + ", ".join(str(name) for name in unmatched)
         )
     return squad, "snapshot", notes
+
+
+CHIP_NAMES = {
+    "freehit": "free_hit",
+    "wildcard": "wildcard",
+    "bbench": "bench_boost",
+    "3xc": "triple_captain",
+}
+
+
+def chips_from_history(history):
+    """Chips status from an entry history payload: used chips read
+    'used GWn', the rest are available."""
+    chips = {name: "available" for name in CHIP_NAMES.values()}
+    for chip in history.get("chips", []) or []:
+        name = CHIP_NAMES.get(chip.get("name"))
+        if name:
+            chips[name] = "used GW%d" % chip.get("event")
+    return chips
+
+
+def free_transfers_from_history(history):
+    """Free transfers available for the next gameweek, rebuilt from the
+    transfer history: one free transfer per gameweek, banked up to
+    five, each extra transfer costing four points. Returns 1 when the
+    history is empty (start of the season)."""
+    current = history.get("current", []) or []
+    if not current:
+        return 1
+    banked = 0
+    for event in sorted(current, key=lambda e: e.get("event", 0)):
+        available = min(MAX_BANKED_TRANSFERS, banked + 1)
+        free_used = (
+            event.get("event_transfers", 0)
+            - event.get("event_transfers_cost", 0) // 4
+        )
+        banked = max(0, available - free_used)
+    return min(MAX_BANKED_TRANSFERS, banked + 1)
+
+
+def resolve_team_info(store, config, api=None):
+    """Squad plus bank, free transfers and chips for the dashboard.
+
+    Returns a dict with squad, source, notes, bank, free_transfers
+    and chips. The live values come from the FPL API when an entry_id
+    is set; any live fetch that fails falls back to the configured
+    values and says so in notes.
+    """
+    squad, source, notes = resolve_squad(store, config, api)
+    info = {
+        "squad": squad,
+        "source": source,
+        "notes": notes,
+        "bank": config.get("bank", 0.0),
+        "free_transfers": config.get("free_transfers", 0),
+        "chips": config.get("chips", {}),
+    }
+    entry_id = config.get("entry_id")
+    if source == "live" and entry_id and api is not None:
+        try:
+            entry = api.entry(entry_id)
+            info["bank"] = entry["last_deadline_bank"] / 10.0
+        except Exception as exc:  # noqa: BLE001 - fall back, never crash
+            notes.append(
+                "Live bank fetch failed (%s); using the configured "
+                "bank." % exc
+            )
+        try:
+            history = api.entry_history(entry_id)
+            info["chips"] = chips_from_history(history)
+            info["free_transfers"] = free_transfers_from_history(history)
+        except Exception as exc:  # noqa: BLE001 - fall back, never crash
+            notes.append(
+                "Live chips/history fetch failed (%s); using the "
+                "configured values." % exc
+            )
+    return info
