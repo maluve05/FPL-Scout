@@ -33,10 +33,19 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Refresh data and export dashboard
+      - name: Refresh data from the FPL API
+        run: python run.py refresh
+      - name: Export dashboard data
+        run: python run.py export
+      - name: Verify the export is fresh
         run: |
-          python run.py refresh
-          python run.py export
+          python -c "import json
+          from datetime import datetime, timezone, timedelta
+          d = json.load(open('docs/data.json'))
+          g = datetime.fromisoformat(d['meta']['generated_at'])
+          age = datetime.now(timezone.utc) - g
+          assert age < timedelta(minutes=15), 'stale export: generated_at %s (%s ago)' % (d['meta']['generated_at'], age)
+          print('export is fresh: generated_at %s' % d['meta']['generated_at'])"
       - name: Commit updated dashboard data
         run: |
           git config user.name "Tehj Patel"
