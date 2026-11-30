@@ -362,8 +362,16 @@
 
   /* ---------- Storage ---------- */
 
-  function storageKey(gameweek) {
-    return "fpl-scout.decisions.v1.gw" + gameweek;
+  /* A scope namespaces one manager's decisions: the default view
+   * uses no scope, so existing saved decisions keep their keys. A
+   * foreign team loaded by entry ID uses scope "entry<id>", so one
+   * visitor's decisions never touch another manager's. */
+  function storageKey(gameweek, scope) {
+    return (
+      "fpl-scout.decisions.v1.gw" +
+      gameweek +
+      (scope ? "." + scope : "")
+    );
   }
 
   /* A storage backend is {getItem(k), setItem(k, v), removeItem(k)}.
@@ -394,13 +402,13 @@
     return memoryBackend();
   }
 
-  function createStore(backend) {
+  function createStore(backend, scope) {
     var store = backend || defaultBackend();
     return {
       load: function (gameweek) {
         var raw = null;
         try {
-          raw = store.getItem(storageKey(gameweek));
+          raw = store.getItem(storageKey(gameweek, scope));
         } catch (e) {
           raw = null;
         }
@@ -414,7 +422,7 @@
       save: function (decisions) {
         try {
           store.setItem(
-            storageKey(decisions.gameweek),
+            storageKey(decisions.gameweek, scope),
             JSON.stringify(decisions)
           );
           return true;
@@ -424,7 +432,7 @@
       },
       clear: function (gameweek) {
         try {
-          store.removeItem(storageKey(gameweek));
+          store.removeItem(storageKey(gameweek, scope));
         } catch (e) {
           /* ignore */
         }
