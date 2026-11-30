@@ -28,14 +28,26 @@ No scraping, no paid services, no API keys. All data is cached locally in `data/
 
 ## Your team
 
-Your squad lives in `config/team.yaml` as a snapshot (taken 27 Nov 2026, after the GW12 transfers). The same file has an optional `entry_id` field:
+Your squad lives in `config/team.yaml` as a snapshot (taken 27 Nov 2026, after the GW12 transfers). The same file has an `entry_id` field, currently set to 522419, so the app pulls the live squad from the official API instead:
 
-- **No entry ID set (default):** the app uses the snapshot squad and matches each player to the live API by name and club, so prices, form and status are always current.
-- **Entry ID set:** the app pulls your live squad, picks, chips and history from the official API instead. The snapshot is then only a fallback if the API call fails.
+- **Entry ID set:** the squad comes from `entry/{id}/event/{current gameweek}/picks/`. The bank comes from the entry, the chips from the chip history, and the free transfers are rebuilt from the transfer history (one free transfer per gameweek, banked up to five, each extra transfer costing four points). The snapshot is only a fallback if the API call fails.
+- **No entry ID set:** the app uses the snapshot squad and matches each player to the live API by name and club, so prices, form and status are always current.
 
 To find your entry ID, open your team on the FPL site — the number in the URL after `/entry/` is your ID, e.g. `fantasy.premierleague.com/entry/1234567/event/13/`.
 
-The snapshot also records your bank (£3.3m), free transfers (0), and chips used (wildcard GW6, free hit GW4; bench boost and triple captain still available). These are updated from the API automatically when an entry ID is set.
+One caveat: transfers you make in the FPL app between deadlines are invisible to the API until the next gameweek's picks exist, so the dashboard only learns about them after the deadline. Record them in My week in the meantime — that is where your planned transfers live.
+
+The snapshot still records the bank (£3.3m), free transfers (0), and chips used (wildcard GW6, free hit GW4; bench boost and triple captain still available) as the fallback values. The live pull corrected the free transfers from 0 to 2 for GW13.
+
+## Use it with your own team
+
+Anyone can use this dashboard with their own FPL team — no server, no account, no cost. Two ways:
+
+**1. Load your team in the browser.** The dashboard has a "Load my team" box above the team section. Paste your FPL entry ID (the number in your team URL) and it loads your live squad, then runs the same starting XI, transfers and captain logic on it. Your decisions for that team save in your own browser only, under a separate key, so they never touch the default team's decisions. Use "Back to the default team" to return.
+
+The catch: the FPL API does not send CORS headers, so a page on GitHub Pages cannot call it directly. The three small entry calls (picks, entry, history) go through the AllOrigins public proxy (`api.allorigins.win/get`), and the player data (form, fixtures, prices) comes from this dashboard's own `data.json`, which the daily refresh keeps current. The proxy is a free third-party service with no uptime promise — it was verified working, but it has also returned errors, so if a load fails the page says so plainly and keeps showing the default team. That is the documented fallback, not a bug.
+
+**2. Fork the repo for your own copy.** This is the reliable route: fork the repo, set your own `entry_id` in `config/team.yaml`, enable GitHub Pages on the `docs/` folder, and the daily workflow pulls your live squad, bank, chips and free transfers and publishes your dashboard every morning at 07:00 UTC. Everything else — the scout list, captain picks, transfers, My week — works exactly as it does here.
 
 ## My week
 
@@ -133,9 +145,13 @@ python run.py export   # writes docs/data.json
 
 `docs/index.html` reads `docs/data.json` and shows your team, your starting XI and bench, the top scout picks, the captain pick, fixture runs and the next deadline with a countdown. Enable GitHub Pages on the `docs/` folder to publish it.
 
+`data.json` also carries a `players` array — every player with the scout numbers (form, value, fixture ease, xGI/90, ICT/game, score, reason), status, minutes and next fixture. That is what the "Load my team" box builds a foreign squad from, so only the three small entry calls travel over the proxy.
+
 ## Scheduled refresh
 
 `.github/workflows/refresh.yml` refreshes the data and re-exports the dashboard daily at 07:00 UTC (and can be run by hand from the Actions tab). The SQLite cache stays gitignored — only `docs/data.json` is committed back.
+
+The refresh is guarded against publishing bad data. On 30 Nov 2026 the refresh did land — but at 20:00 UTC, not the scheduled 07:00, and the run before it landed at 16:03 on 29 Nov. The workflow file schedules 07:00 UTC (`0 7 * * *`), so why the runs land hours late is still unexplained and worth checking in the Actions run history; an earlier version of this section wrongly said the 30 Nov run produced no commit at all. Three guards now cover a bad export: the refresh refuses an incomplete bootstrap or fixtures payload and keeps the last good cache; the export refuses to write an empty scout list, an empty team or a missing next gameweek; and the workflow verifies `data.json` is fresh (generated in the last 15 minutes) before committing. A failed refresh leaves the previous dashboard in place and the run shows as failed, instead of silently going stale.
 
 ## Tests
 
@@ -143,6 +159,7 @@ python run.py export   # writes docs/data.json
 python3 -m unittest discover -s tests   # Python rules (scout, transfers, captain, fixtures, config, store)
 node tests/test_decisions.js            # My week decision rules and storage (no dependencies)
 node tests/test_xi.js                   # Starting XI & bench picker (no dependencies)
+node tests/test_foreign.js              # Load-your-team: proxy fetch, foreign team build, decision scoping (no dependencies)
 ```
 
 ## Notes and limits
@@ -151,3 +168,5 @@ node tests/test_xi.js                   # Starting XI & bench picker (no depende
 - The FPL API publishes Premier League fixtures only. European and cup games are not in the feed, so rotation risk from those competitions cannot be measured here.
 - Return dates in injury news are the FPL API's own text (e.g. "75% chance of playing") and are shown verbatim.
 - The snapshot squad is from 27 Nov 2026. If the team changes, update `config/team.yaml` or set an entry ID.
+- The "Load my team" box fetches through the AllOrigins public proxy because the FPL API sends no CORS headers. The proxy is free and unauthenticated, but it is a third-party service that sometimes fails — when it does, the page keeps the default team and says so. Forking the repo (see above) is the reliable way to follow your own team daily.
+- The free transfers shown for the live squad are rebuilt from the transfer history, not published directly by the API. The rebuild follows the FPL rules (one per gameweek, banked up to five), and it corrected the snapshot's 0 to 2 for GW13.
