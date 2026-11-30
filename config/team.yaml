@@ -11,11 +11,12 @@
 # snapshot. When an entry ID is set, the snapshot is only a fallback
 # if the API call fails.
 
-entry_id: null
+entry_id: 522419
 
 # Bank and free transfers, from the snapshot date. Updated from the API
-# automatically when an entry ID is set (free transfers are not
-# published by the API, so that value stays as written here).
+# automatically when an entry ID is set: the bank from the entry, the
+# chips from the chip history, and the free transfers rebuilt from the
+# transfer history (one per gameweek, banked up to five).
 bank: 3.3
 free_transfers: 0
 
@@ -27,7 +28,8 @@ chips:
   bench_boost: available
   triple_captain: available
 
-# Squad snapshot. web_name and team use the FPL API's own spellings
+# Squad snapshot, kept as a fallback if the live pull fails. web_name
+# and team use the FPL API's own spellings
 # (e.g. N.Jackson, Gross is listed as "Groß") so matching is exact.
 # cost is the price in £m on the snapshot date; the live price comes
 # from the API.

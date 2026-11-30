@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import api as api_mod
 from .captain import captain_picks, pool_captain_picks
-from .config import load_config, resolve_squad
+from .config import load_config, resolve_team_info
 from .export import export as export_dashboard
 from .fixtures import best_runs, format_run, team_runs, worst_runs
 from .scout import scout as scout_players
@@ -47,11 +47,34 @@ def _print_table(headers, rows):
 
 
 def cmd_refresh(args):
-    """Fetch the bootstrap and fixtures into the local cache."""
+    """Fetch the bootstrap and fixtures into the local cache.
+
+    The cache is only replaced when the fetched data looks complete.
+    A truncated or empty response fails loudly instead of wiping the
+    last good data — the dashboard keeps serving the previous export
+    until a good refresh lands.
+    """
     print("Fetching bootstrap-static ...")
     bootstrap = api_mod.bootstrap_static()
     print("Fetching fixtures ...")
     fixtures = api_mod.fixtures()
+    if (
+        len(bootstrap.get("elements", [])) < 100
+        or not bootstrap.get("teams")
+        or not bootstrap.get("events")
+        or not fixtures
+    ):
+        raise SystemExit(
+            "Bootstrap or fixtures look incomplete "
+            "(%d players, %d teams, %d gameweeks, %d fixtures) — "
+            "keeping the last good cache."
+            % (
+                len(bootstrap.get("elements", [])),
+                len(bootstrap.get("teams", [])),
+                len(bootstrap.get("events", [])),
+                len(fixtures),
+            )
+        )
     store = _store()
     n_teams, n_events, n_players = store.upsert_bootstrap(bootstrap)
     n_fixtures = store.upsert_fixtures(fixtures)
@@ -76,10 +99,11 @@ def cmd_team(args):
     """Show the squad with live prices, form, status and next fixtures."""
     store = _store()
     config = load_config(CONFIG_PATH)
-    squad, source, notes = resolve_squad(store, config, api_mod)
+    info = resolve_team_info(store, config, api_mod)
+    squad, source, notes = info["squad"], info["source"], info["notes"]
     nxt = store.next_event()
     from_event = nxt["id"] if nxt else 1
-    view = build_team_view(store, squad, config.get("bank", 0.0), from_event)
+    view = build_team_view(store, squad, info["bank"], from_event)
     if nxt:
         print(
             "Your team — %s (deadline %s)"
@@ -127,10 +151,10 @@ def cmd_team(args):
     print(
         "Free transfers: %d  |  Chips: %s"
         % (
-            config.get("free_transfers", 0),
+            info["free_transfers"],
             ", ".join(
                 "%s: %s" % (name.replace("_", " "), state)
-                for name, state in config.get("chips", {}).items()
+                for name, state in info["chips"].items()
             ),
         )
     )
@@ -210,11 +234,12 @@ def cmd_transfers(args):
     replacements."""
     store = _store()
     config = load_config(CONFIG_PATH)
-    squad, source, notes = resolve_squad(store, config, api_mod)
+    info = resolve_team_info(store, config, api_mod)
+    squad, source, notes = info["squad"], info["source"], info["notes"]
     nxt = store.next_event()
     from_event = nxt["id"] if nxt else 1
-    bank = config.get("bank", 0.0)
-    free = config.get("free_transfers", 0)
+    bank = info["bank"]
+    free = info["free_transfers"]
     problems = validate_squad(squad)
     if nxt:
         print("Transfers — ahead of %s (deadline %s)" % (nxt["name"], nxt["deadline_time"]))
@@ -267,7 +292,8 @@ def cmd_captain(args):
     """Captain picks for the next gameweek, from the squad and the pool."""
     store = _store()
     config = load_config(CONFIG_PATH)
-    squad, source, notes = resolve_squad(store, config, api_mod)
+    info = resolve_team_info(store, config, api_mod)
+    squad = info["squad"]
     nxt = store.next_event()
     from_event = nxt["id"] if nxt else 1
     if nxt:

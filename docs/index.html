@@ -347,6 +347,17 @@
   .mw-msg { font-size: 13px; margin-top: 10px; min-height: 18px; color: var(--muted); }
   .mw-msg.err { color: var(--red); }
   .mw-msg.ok { color: var(--green); }
+
+  /* ---------- Load your team ---------- */
+  .load-team {
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; margin-bottom: 14px; background: rgba(255, 255, 255, .03);
+  }
+  .load-team .mw-row { gap: 8px; }
+  .load-team .mw-select { flex: 1 1 180px; width: auto; }
+  .load-msg { font-size: 13px; margin: 10px 0 0; min-height: 18px; color: var(--muted); }
+  .load-msg.err { color: var(--red); }
+  .load-note { font-size: 12px; color: var(--faint); margin: 8px 0 0; }
   .mw-chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .mw-chip {
     font-family: inherit; font-size: 13px; font-weight: 700;
@@ -441,6 +452,15 @@
   <section>
     <div class="section-head"><h2>My team</h2><span class="tag" id="team-tag"></span></div>
     <p class="section-sub">Live prices, form, next fixture and status for your squad.</p>
+    <div class="load-team">
+      <div class="mw-row">
+        <input class="mw-select" id="load-entry-id" type="text" inputmode="numeric" placeholder="Your FPL entry ID — the number in your team URL" aria-label="FPL entry ID">
+        <button class="mw-btn" id="load-team-btn" type="button">Load my team</button>
+        <button class="mw-btn ghost" id="load-back-btn" type="button" style="display:none">Back to the default team</button>
+      </div>
+      <p class="load-msg" id="load-msg"></p>
+      <p class="load-note">The FPL API does not allow direct browser requests, so your team loads through a public proxy — if it fails, fork the repo and set your own entry ID for a copy that updates daily.</p>
+    </div>
     <div id="team"></div>
   </section>
   <section>
@@ -470,12 +490,16 @@
 <footer id="footer"></footer>
 <script src="decisions.js"></script>
 <script src="xi.js"></script>
+<script src="foreign.js"></script>
 <script>
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
 function fmtPrice(v) { return "£" + v.toFixed(1) + "m"; }
 
-fetch("data.json").then(function (r) { return r.json(); }).then(function (data) {
-  var meta = data.meta;
+fetch("data.json").then(function (r) { return r.json(); }).then(function (baseData) {
+  var meta = baseData.meta;
+  /* The team on screen. Starts as this dashboard's own team; loading
+   * another entry swaps it for the foreign team (same shape). */
+  var viewData = baseData;
   var gw = meta.next_gameweek ? "Gameweek " + meta.next_gameweek : "";
   var deadline = meta.next_deadline ? new Date(meta.next_deadline) : null;
 
@@ -501,13 +525,17 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
   tick(); setInterval(tick, 1000);
 
   /* --- My week: decisions state --- */
-  var store = FplDecisions.createStore();
+  /* viewScope namespaces the saved decisions: none for the default
+   * team, "entry<id>" for a loaded team, so one visitor's decisions
+   * never touch another manager's. */
+  var viewScope = null;
+  var store = FplDecisions.createStore(null, viewScope);
   var decisions = store.load(meta.next_gameweek);
   var selectedOut = null; // "Name|TEAM" of the OUT pick in the form
   var selectedIn = null;  // "Name|TEAM" of the IN pick in the form
   document.getElementById("myweek-tag").textContent = gw;
 
-  function currentView() { return FplDecisions.applyDecisions(data, decisions); }
+  function currentView() { return FplDecisions.applyDecisions(viewData, decisions); }
   function save(next) {
     decisions = next;
     if (!store.save(decisions)) {
@@ -550,7 +578,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
       "<div class='stat'><div class='k'>Free transfers</div><div class='v'>" + v.freeTransfersEnd + ftWas + "</div></div>" +
       "<div class='stat'><div class='k'>Chips available</div><div class='chip-row'>" + chipsHtml + "</div></div>";
   }
-  document.getElementById("team-tag").textContent = "Team data: " + meta.team_source;
+  document.getElementById("team-tag").textContent = "Team data: " + viewData.meta.team_source;
 
   /* --- Team (post-decision squad) --- */
   function renderTeam(v) {
@@ -599,13 +627,13 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
         "<div class='reason'>" + esc(top.reason) + "</div></div>";
       capHtml += v.captainAlts.map(function (c) {
         var rank = 0;
-        data.captain.squad.forEach(function (s, i) { if (s.name === c.name) rank = i + 1; });
+        viewData.captain.squad.forEach(function (s, i) { if (s.name === c.name) rank = i + 1; });
         return "<div class='captain-alt'><span class='rank'>" + (rank || "–") + "</span>" +
           "<span class='name'>" + esc(c.name) + "</span><span class='score'>" + c.score + "</span>" +
           "<div class='reason'>" + esc(c.reason) + "</div></div>";
       }).join("");
     }
-    var pool = data.captain.pool.map(function (c) { return esc(c.name) + " (" + c.score + ")"; }).join(", ");
+    var pool = viewData.captain.pool.map(function (c) { return esc(c.name) + " (" + c.score + ")"; }).join(", ");
     document.getElementById("captain").innerHTML = capHtml + "<p class='muted'>Wider pool: " + pool + "</p>";
   }
 
@@ -613,7 +641,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
   function renderTransfers(v) {
     var sold = {};
     v.removedRows.forEach(function (r) { sold[r.web_name] = true; });
-    var cards = data.transfers.filter(function (t) { return !sold[t.sell_name]; }).map(function (t) {
+    var cards = viewData.transfers.filter(function (t) { return !sold[t.sell_name]; }).map(function (t) {
       var opts = t.options.filter(function (o) {
         return o.price <= t.sell_price + v.bank + 1e-9;
       }).map(function (o) {
@@ -639,10 +667,10 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
       if (seen[key]) return; seen[key] = true;
       list.push({ name: name, team: team, position: position, price: price, status: status });
     }
-    (data.scout || []).forEach(function (s) {
+    (viewData.scout || []).forEach(function (s) {
       if (s.position === outRow.position) add(s.name, s.team, s.position, s.price, s.status);
     });
-    (data.transfers || []).forEach(function (t) {
+    (viewData.transfers || []).forEach(function (t) {
       if (t.sell_name === outRow.web_name) t.options.forEach(function (o) {
         add(o.name, o.team, outRow.position, o.price, null);
       });
@@ -671,7 +699,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
     var cand = inCandidates(outRow, v).find(function (c) { return (c.name + "|" + c.team) === inSel.value; });
     if (!outRow || !cand) return;
     var check = FplDecisions.validateTransfer(v.squadRows, v.bank, outRow, cand);
-    var cost = FplDecisions.nextTransferCost(data.team, decisions);
+    var cost = FplDecisions.nextTransferCost(viewData.team, decisions);
     if (!check.ok) {
       msg.textContent = check.reasons.join(" ");
       msg.className = "mw-msg err";
@@ -850,7 +878,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
           save(next);
           return;
         }
-        var check = FplDecisions.canUseChip(data.team.chips, next, chip);
+        var check = FplDecisions.canUseChip(viewData.team.chips, next, chip);
         if (!check.ok) {
           msg.textContent = check.reason;
           msg.className = "mw-msg err";
@@ -910,7 +938,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
     var el = document.getElementById("xi");
     document.getElementById("xi-tag").textContent = gw;
     var captainName = v.captain ? v.captain.name : null;
-    var pick = FplXI.pickXI(v.squadRows, data.scout, captainName);
+    var pick = FplXI.pickXI(v.squadRows, viewData.scout, captainName);
     if (!pick) {
       el.innerHTML = "<p class='muted'>Not enough players in the squad to pick a team.</p>";
       return;
@@ -1059,7 +1087,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
     var m = map[s];
     return m ? "<span class='pill" + m[1] + "'>" + m[0] + "</span>" : "";
   }
-  document.getElementById("scout").innerHTML = data.scout.slice(0, 10).map(function (p, i) {
+  document.getElementById("scout").innerHTML = viewData.scout.slice(0, 10).map(function (p, i) {
     var flags = scoutFlag(p.status);
     if (p.congested) flags += "<span class='pill info'>Congested</span>";
     if (p.blank) flags += "<span class='pill neutral'>Blank GW</span>";
@@ -1094,20 +1122,71 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (data) 
     return "<div class='run-group'><h3>" + title + "</h3>" + body + "</div>";
   }
   var bdHtml = "";
-  if (data.fixtures.blanks.length || data.fixtures.doubles.length) {
+  if (viewData.fixtures.blanks.length || viewData.fixtures.doubles.length) {
     bdHtml = "<div class='bd-note'>" +
-      data.fixtures.blanks.map(function (b) { return "<span class='pill warn'>Blank: " + esc(b.team) + " GW" + b.gameweeks.join(", GW") + "</span>"; }).join("") +
-      data.fixtures.doubles.map(function (b) { return "<span class='pill'>Double: " + esc(b.team) + " GW" + b.gameweeks.join(", GW") + "</span>"; }).join("") + "</div>";
+      viewData.fixtures.blanks.map(function (b) { return "<span class='pill warn'>Blank: " + esc(b.team) + " GW" + b.gameweeks.join(", GW") + "</span>"; }).join("") +
+      viewData.fixtures.doubles.map(function (b) { return "<span class='pill'>Double: " + esc(b.team) + " GW" + b.gameweeks.join(", GW") + "</span>"; }).join("") + "</div>";
   } else {
     bdHtml = "<p class='muted'>Blanks: none in this window. Doubles: none in this window.</p>";
   }
   document.getElementById("fixtures").innerHTML =
-    runGroup("Easiest runs", data.fixtures.best) + runGroup("Hardest runs", data.fixtures.worst) + bdHtml;
+    runGroup("Easiest runs", viewData.fixtures.best) + runGroup("Hardest runs", viewData.fixtures.worst) + bdHtml;
 
-  document.getElementById("footer").innerHTML =
-    "<div class='footer-inner'><div class='src'>Data: official Fantasy Premier League API</div>" +
-    "<div class='gen'>Generated " + esc(meta.generated_at) + ". " + esc(meta.notes.length ? meta.notes.join(" ") : "") + "</div></div>";
+  function renderFooter() {
+    var m = viewData.meta;
+    document.getElementById("footer").innerHTML =
+      "<div class='footer-inner'><div class='src'>Data: official Fantasy Premier League API</div>" +
+      "<div class='gen'>Generated " + esc(m.generated_at) + ". " + esc(m.notes.length ? m.notes.join(" ") : "") + "</div></div>";
+  }
 
+  /* --- Load your team: swap the on-screen team for another entry --- */
+  function setView(nextData, scope) {
+    viewData = nextData;
+    viewScope = scope;
+    store = FplDecisions.createStore(null, scope);
+    decisions = store.load(meta.next_gameweek);
+    selectedOut = null;
+    selectedIn = null;
+    document.getElementById("team-tag").textContent = "Team data: " + viewData.meta.team_source;
+    renderFooter();
+    renderDynamic();
+  }
+  var loadMsg = document.getElementById("load-msg");
+  var loadInput = document.getElementById("load-entry-id");
+  var loadBtn = document.getElementById("load-team-btn");
+  var loadBack = document.getElementById("load-back-btn");
+  loadBtn.addEventListener("click", function () {
+    var check = FplForeign.validateEntryId(loadInput.value);
+    if (!check.ok) {
+      loadMsg.textContent = check.message;
+      loadMsg.className = "load-msg err";
+      return;
+    }
+    loadMsg.textContent = "Loading entry " + check.id + "…";
+    loadMsg.className = "load-msg";
+    loadBtn.disabled = true;
+    FplForeign.fetchEntryData(check.id, meta.current_gameweek, fetch)
+      .then(function (entryData) {
+        var foreign = FplForeign.buildForeignData(baseData, entryData);
+        setView(foreign, "entry" + check.id);
+        loadMsg.textContent = "Showing entry " + check.id + ". Decisions for this team save in this browser only.";
+        loadMsg.className = "load-msg";
+        loadBack.style.display = "";
+      })
+      .catch(function (err) {
+        loadMsg.textContent = "Could not load entry " + check.id + ": " + err.message + ". The FPL API does not allow direct browser requests, so teams load through a public proxy — when the proxy is down, fork the repo for your own copy that updates daily.";
+        loadMsg.className = "load-msg err";
+      })
+      .then(function () { loadBtn.disabled = false; });
+  });
+  loadBack.addEventListener("click", function () {
+    setView(baseData, null);
+    loadMsg.textContent = "";
+    loadMsg.className = "load-msg";
+    loadBack.style.display = "none";
+  });
+
+  renderFooter();
   renderDynamic();
 }).catch(function (err) {
   document.getElementById("countdown-date").textContent = "Could not load data.json — run `python run.py refresh && python run.py export`.";
