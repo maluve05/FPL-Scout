@@ -30,14 +30,14 @@ No scraping, no paid services, no API keys. All data is cached locally in `data/
 
 Your squad lives in `config/team.yaml` as a snapshot (taken 27 Nov 2026, after the GW12 transfers). The same file has an `entry_id` field, currently set to 522419, so the app pulls the live squad from the official API instead:
 
-- **Entry ID set:** the squad comes from `entry/{id}/event/{current gameweek}/picks/`. The bank comes from the entry, the chips from the chip history, and the free transfers are rebuilt from the transfer history (one free transfer per gameweek, banked up to five, each extra transfer costing four points). The snapshot is only a fallback if the API call fails.
+- **Entry ID set:** the squad comes from `entry/{id}/event/{current gameweek}/picks/`. The bank comes from the entry, the chips from the chip history, and the free transfers are rebuilt from the transfer history (one free transfer per gameweek, banked up to four, each extra transfer costing four points). The snapshot is only a fallback if the API call fails.
 - **No entry ID set:** the app uses the snapshot squad and matches each player to the live API by name and club, so prices, form and status are always current.
 
 To find your entry ID, open your team on the FPL site — the number in the URL after `/entry/` is your ID, e.g. `fantasy.premierleague.com/entry/1234567/event/13/`.
 
 One caveat: transfers you make in the FPL app between deadlines are invisible to the API until the next gameweek's picks exist, so the dashboard only learns about them after the deadline. Record them in My week in the meantime — that is where your planned transfers live.
 
-The snapshot still records the bank (£3.3m), free transfers (0), and chips used (wildcard GW6, free hit GW4; bench boost and triple captain still available) as the fallback values. The live pull corrected the free transfers from 0 to 2 for GW13.
+The snapshot still records the bank (£3.3m), free transfers (0), and chips used (wildcard GW6, free hit GW4; bench boost and triple captain still available) as the fallback values. The live pull corrected the free transfers from 0 to 1 for GW13.
 
 ## Use it with your own team
 
@@ -54,7 +54,7 @@ The catch: the FPL API does not send CORS headers, so a page on GitHub Pages can
 The dashboard has a "My week" section at the top. Each gameweek you record your decisions there and the whole page updates from them:
 
 - **Transfers** — pick a player out and a player in (from the scout list or the suggested swaps). The cost is shown before you add it: free if you have a free transfer banked, −4 points per extra transfer. A transfer that would take the bank negative, break the 3-per-club rule, use the wrong position or bring in an injured player is blocked, with the reason shown.
-- **Roll** — bank a free transfer for next week (max 5 banked). You cannot roll and transfer in the same week.
+- **Roll** — bank a free transfer for next week (max 4 banked). You cannot roll and transfer in the same week.
 - **Chips** — tap to use Wildcard, Free Hit, Bench Boost or Triple Captain. Only one chip per gameweek; chips already used in earlier weeks are shown as used. Wildcard and Free Hit make that week's transfers free; Triple Captain doubles the captain's score.
 - **Captain** — override the scout's pick with your own. The hero card, the alternates and the stat strip all follow your pick.
 - **Undo and reset** — every recorded decision can be removed, and the week can be reset entirely.
@@ -169,4 +169,5 @@ node tests/test_foreign.js              # Load-your-team: proxy fetch, foreign t
 - Return dates in injury news are the FPL API's own text (e.g. "75% chance of playing") and are shown verbatim.
 - The snapshot squad is from 27 Nov 2026. If the team changes, update `config/team.yaml` or set an entry ID.
 - The "Load my team" box fetches through the AllOrigins public proxy because the FPL API sends no CORS headers. The proxy is free and unauthenticated, but it is a third-party service that sometimes fails — when it does, the page keeps the default team and says so. Forking the repo (see above) is the reliable way to follow your own team daily.
-- The free transfers shown for the live squad are rebuilt from the transfer history, not published directly by the API. The rebuild follows the FPL rules (one per gameweek, banked up to five), and it corrected the snapshot's 0 to 2 for GW13.
+- The free transfers shown for the live squad are rebuilt from the transfer history, not published directly by the API. The rebuild follows the FPL rules (one per gameweek, banked up to four), and it corrected the snapshot's 0 to 1 for GW13.
+- The bank cap of four is empirical, not the published rule: the official rule says five free transfers can be banked, and the API field `game_settings/max_extra_free_transfers` is 4. The account this dashboard was built against behaves as if the effective max total is four — on 1 Dec 2026 the FPL app showed 1 free transfer for GW13 where a cap of five would give 2. If your account behaves differently, the cap lives in `MAX_BANKED_TRANSFERS` in `src/fpl/config.py`, `docs/decisions.js` and `docs/foreign.js`.

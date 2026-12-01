@@ -31,7 +31,7 @@
   var API_BASE = "https://fantasy.premierleague.com/api/";
   var PROXY = "https://api.allorigins.win/get?url=";
   var FETCH_TIMEOUT_MS = 20000;
-  var MAX_BANKED_TRANSFERS = 5;
+  var MAX_BANKED_TRANSFERS = 4; /* Empirical cap — see README "Notes and limits". */
   var MAX_PER_CLUB = 3;
 
   var CHIP_NAMES = {

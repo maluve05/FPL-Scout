@@ -12,8 +12,9 @@ import yaml
 POSITION_IDS = {"GK": 1, "DEF": 2, "MID": 3, "FWD": 4}
 POSITION_NAMES = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
 
-# The FPL rules: one free transfer per gameweek, banked up to five.
-MAX_BANKED_TRANSFERS = 5
+# One free transfer per gameweek, banked up to four (empirical cap —
+# see the free_transfers_from_history docstring).
+MAX_BANKED_TRANSFERS = 4
 
 
 def load_config(path):
@@ -172,8 +173,15 @@ def chips_from_history(history):
 def free_transfers_from_history(history):
     """Free transfers available for the next gameweek, rebuilt from the
     transfer history: one free transfer per gameweek, banked up to
-    five, each extra transfer costing four points. Returns 1 when the
-    history is empty (start of the season)."""
+    four, each extra transfer costing four points. Returns 1 when the
+    history is empty (start of the season).
+
+    The cap of four is empirical, not the published rule: the official
+    rule says five, and the API field game_settings/max_extra_free_transfers
+    is 4. The account this was built against behaves as if the effective
+    max total is four — on 1 Dec 2026 the app showed 1 free transfer for
+    GW13 where a cap of five would give 2.
+    """
     current = history.get("current", []) or []
     if not current:
         return 1

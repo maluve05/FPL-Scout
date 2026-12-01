@@ -154,10 +154,10 @@ test("free transfers are spent then stop at zero", function () {
 
 /* --- Rolling --- */
 
-test("rolling banks one transfer, capped at five", function () {
+test("rolling banks one transfer, capped at four", function () {
   assertEqual(D.freeTransfersEnd(baseData({ free_transfers: 0 }).team, { rolled: true, transfers: [], chipsUsed: [] }), 1);
-  assertEqual(D.freeTransfersEnd(baseData({ free_transfers: 4 }).team, { rolled: true, transfers: [], chipsUsed: [] }), 5);
-  assertEqual(D.freeTransfersEnd(baseData({ free_transfers: 5 }).team, { rolled: true, transfers: [], chipsUsed: [] }), 5);
+  assertEqual(D.freeTransfersEnd(baseData({ free_transfers: 3 }).team, { rolled: true, transfers: [], chipsUsed: [] }), 4);
+  assertEqual(D.freeTransfersEnd(baseData({ free_transfers: 4 }).team, { rolled: true, transfers: [], chipsUsed: [] }), 4);
 });
 
 test("rolling is dropped when a transfer is recorded", function () {

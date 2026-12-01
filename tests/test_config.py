@@ -211,7 +211,7 @@ class TestTeamInfo(unittest.TestCase):
 
     def test_live_bank_chips_and_free_transfers(self):
         # Transfer history mirroring a real season: one free transfer a
-        # week, banked up to five, none spent beyond the free ones.
+        # week, banked up to four, none spent beyond the free ones.
         events = [
             (1, 1, 0), (2, 0, 0), (3, 0, 0), (4, 1, 0), (5, 0, 0),
             (6, 0, 0), (7, 0, 0), (8, 0, 0), (9, 4, 0), (10, 0, 0),
@@ -232,7 +232,7 @@ class TestTeamInfo(unittest.TestCase):
             info = resolve_team_info(store, self._config(), api)
             self.assertEqual(info["source"], "live")
             self.assertEqual(info["bank"], 3.3)
-            self.assertEqual(info["free_transfers"], 2)
+            self.assertEqual(info["free_transfers"], 1)
             self.assertEqual(info["chips"]["free_hit"], "used GW4")
             self.assertEqual(info["chips"]["wildcard"], "used GW6")
             self.assertEqual(info["chips"]["bench_boost"], "available")
@@ -241,10 +241,10 @@ class TestTeamInfo(unittest.TestCase):
 
     def test_free_transfers_derivation(self):
         self.assertEqual(free_transfers_from_history({"current": []}), 1)
-        # Six quiet weeks bank up to the five-transfer cap.
+        # Six quiet weeks bank up to the four-transfer cap.
         quiet = [(gw, 0, 0) for gw in range(1, 7)]
         self.assertEqual(
-            free_transfers_from_history(_history(quiet)), 5)
+            free_transfers_from_history(_history(quiet)), 4)
         # Two transfers in week one, one of them costing four points.
         self.assertEqual(
             free_transfers_from_history(_history([(1, 2, 4)])), 1)
