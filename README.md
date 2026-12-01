@@ -4,7 +4,7 @@
 
 Fantasy Premier League scout and helper — form, fixtures, value, transfers and captain picks, built on the official FPL API.
 
-**Status:** Live data, Gameweek 13 next (deadline Tue 1 Dec 2026, 18:30).
+**Status:** Live data, refreshed daily at 07:00 UTC.
 
 ![FPL Scout dashboard](docs/screenshot-desktop.png)
 
