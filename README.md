@@ -4,6 +4,8 @@ Fantasy Premier League scout and helper — form, fixtures, value, transfers and
 
 **Status:** Live data, Gameweek 13 next (deadline Tue 1 Dec 2026, 18:30).
 
+![FPL Scout dashboard](docs/screenshot-desktop.png)
+
 ## What it does
 
 - Shows your squad with live prices, form, next fixtures and injury status
