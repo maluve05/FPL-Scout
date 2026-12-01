@@ -25,7 +25,7 @@
   "use strict";
 
   var VERSION = 1;
-  var MAX_BANKED_TRANSFERS = 5;
+  var MAX_BANKED_TRANSFERS = 4; /* Empirical cap — see README "Notes and limits". */
   var POINTS_PER_EXTRA_TRANSFER = 4;
   var CHIPS = ["wildcard", "free_hit", "bench_boost", "triple_captain"];
   var CHIP_LABELS = {

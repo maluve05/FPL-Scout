@@ -174,12 +174,12 @@ test("deriveChips reads used chips from history", function () {
 });
 
 test("deriveFreeTransfers rebuilds the banked count", function () {
-  assertEqual(F.deriveFreeTransfers(fakeHistory()), 2);
+  assertEqual(F.deriveFreeTransfers(fakeHistory()), 1);
   assertEqual(F.deriveFreeTransfers({ current: [] }), 1);
   var quiet = { current: [1, 2, 3, 4, 5, 6].map(function (gw) {
     return { event: gw, event_transfers: 0, event_transfers_cost: 0 };
   }) };
-  assertEqual(F.deriveFreeTransfers(quiet), 5);
+  assertEqual(F.deriveFreeTransfers(quiet), 4);
 });
 
 /* ---------- Building a foreign team ---------- */
@@ -192,7 +192,7 @@ test("buildForeignData builds the team from picks", function () {
   );
   assertEqual(foreign.team.rows.length, 15);
   assertEqual(foreign.team.bank, 3.3);
-  assertEqual(foreign.team.free_transfers, 2);
+  assertEqual(foreign.team.free_transfers, 1);
   assertEqual(foreign.team.chips.free_hit, "used GW4");
   assertEqual(foreign.meta.team_source, "entry 522419");
   assertEqual(foreign.team.rows[7].web_name, "Wirtz");

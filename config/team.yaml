@@ -16,7 +16,7 @@ entry_id: 522419
 # Bank and free transfers, from the snapshot date. Updated from the API
 # automatically when an entry ID is set: the bank from the entry, the
 # chips from the chip history, and the free transfers rebuilt from the
-# transfer history (one per gameweek, banked up to five).
+# transfer history (one per gameweek, banked up to four).
 bank: 3.3
 free_transfers: 0
 
