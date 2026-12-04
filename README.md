@@ -1,4 +1,4 @@
-# FPL Scout
+# FPL Scout - Malvin Version
 
 [Try the live dashboard](https://t3hj.github.io/FPL-Scout/)
 
